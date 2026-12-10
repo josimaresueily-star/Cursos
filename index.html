@@ -4,15 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FalaFácil Academy — Curso Completo de Inglês na Prática</title>
-  <meta name="description" content="Plataforma completa de curso de inglês com 3 módulos, 10 níveis, 65 aulas ilustradas, flashcards frente e verso, diálogos em estúdio, tutor interativo e prova final com desbloqueio por nota." />
+  <meta name="description" content="Plataforma completa de curso de inglês com 3 módulos, 10 níveis, 65 aulas ilustradas, flashcards estilo carta de baralho, diálogos em estúdio, tutor interativo e prova final oral com desbloqueio por nota." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3.1" />
+  <link rel="stylesheet" href="./styles.css?v=4.0" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <!-- TELA 1: PORTAL DE ACESSO -->
+  <!-- =====================================================================
+       TELA 1: PORTAL DE ACESSO (ENTRAR / SOLICITAR CADASTRO COM APROVAÇÃO)
+       ====================================================================== -->
   <section id="auth-screen" class="auth-wrapper">
     <div class="auth-card">
       <div class="badge-pro">⚡ PLATAFORMA WEB PRO • 65 AULAS</div>
@@ -26,6 +28,7 @@
         <button type="button" id="tab-register" class="auth-tab">Solicitar Cadastro</button>
       </div>
 
+      <!-- Formulário de Login -->
       <form id="login-form" class="auth-form">
         <div class="form-group">
           <label for="login-email">E-mail</label>
@@ -38,6 +41,7 @@
         <button type="submit" id="btn-login" class="btn-gold">Entrar na Plataforma</button>
       </form>
 
+      <!-- Formulário de Solicitação de Cadastro -->
       <form id="register-form" class="auth-form hidden">
         <div class="form-group">
           <label for="reg-name">Nome completo</label>
@@ -58,8 +62,11 @@
     </div>
   </section>
 
-  <!-- TELA 2: AMBIENTE DE ESTUDO -->
+  <!-- =====================================================================
+       TELA 2: AMBIENTE DE ESTUDO (65 AULAS + METODOLOGIA APOSTILA + PROVA 80%)
+       ====================================================================== -->
   <div id="app-shell" class="app-shell hidden">
+    <!-- SIDEBAR CURRICULUM -->
     <aside class="sidebar" id="sidebar" aria-label="Grade do Curso">
       <div class="sidebar-header">
         <div class="brand">
@@ -72,6 +79,7 @@
         <button type="button" class="icon-btn mobile-only" id="btn-close-sidebar" aria-label="Fechar menu">✕</button>
       </div>
 
+      <!-- Overall Progress Card -->
       <div class="sidebar-progress-box">
         <div class="progress-row">
           <span>Progresso do Curso</span>
@@ -87,6 +95,7 @@
         </div>
       </div>
 
+      <!-- Search & Filter -->
       <div class="sidebar-search">
         <input type="search" id="course-search" placeholder="🔍 Buscar aula, tema ou expressão..." autocomplete="off" />
         <div class="filter-pills">
@@ -96,6 +105,7 @@
         </div>
       </div>
 
+      <!-- Modules & Levels Accordion -->
       <nav class="curriculum-nav" id="curriculum-nav"></nav>
 
       <div class="sidebar-footer">
@@ -104,9 +114,12 @@
       </div>
     </aside>
 
+    <!-- OVERLAY FOR MOBILE SIDEBAR -->
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
+    <!-- MAIN WORKSPACE -->
     <div class="main-area">
+      <!-- TOP NAVBAR -->
       <header class="topbar">
         <div class="topbar-left">
           <button type="button" class="icon-btn mobile-only" id="btn-open-sidebar" aria-label="Abrir grade">☰</button>
@@ -134,20 +147,37 @@
             </select>
           </div>
 
-          <button type="button" class="btn-topbar-accent" id="btn-toggle-tutor" title="Abrir Tutor de Inglês">🤖 Tutor IA</button>
-          <button type="button" class="btn-topbar-admin hidden" id="btn-open-admin" title="Gerenciar Alunos e Aprovações">🛡️ Painel Admin</button>
+          <button type="button" class="btn-topbar-accent" id="btn-toggle-tutor" title="Abrir Tutor de Inglês">
+            🤖 Tutor IA
+          </button>
+
+          <span id="admin-mode-badge" class="admin-mode-badge hidden" title="Administrador tem acesso livre a todas as aulas">
+            🔓 Modo Admin
+          </span>
+
+          <button type="button" class="btn-topbar-admin hidden" id="btn-open-admin" title="Gerenciar Alunos e Aprovações">
+            🛡️ Painel Admin
+          </button>
+
           <button type="button" class="btn-topbar-account" id="btn-logout" title="Encerrar sessão">
             <span id="account-label">👤 Sair</span>
           </button>
         </div>
       </header>
 
+      <!-- BANNER DE AVISO DE AULA TRANCADA -->
+      <div id="lock-toast-banner" class="lock-toast-banner hidden" role="alert"></div>
+
+      <!-- COURSE CONTENT CONTAINER -->
       <main class="course-container" id="course-container">
+        <!-- Hero Banner of Active Lesson -->
         <section class="lesson-hero" id="lesson-hero">
           <div class="lesson-hero-top">
             <span class="lesson-badge" id="lesson-badge">MÓDULO 1 • NÍVEL 1 • AULA 01</span>
             <div class="lesson-hero-actions">
-              <button type="button" class="btn-ghost-sm" id="btn-podcast-mode" title="Ouvir toda a aula em sequência">🎧 Modo Áudio-Aula</button>
+              <button type="button" class="btn-ghost-sm" id="btn-podcast-mode" title="Ouvir toda a aula em sequência">
+                🎧 Modo Áudio-Aula
+              </button>
               <button type="button" class="btn-ghost-sm" id="btn-prev-lesson">← Anterior</button>
               <button type="button" class="btn-ghost-sm" id="btn-next-lesson">Próxima →</button>
             </div>
@@ -159,24 +189,50 @@
               <h1 id="lesson-title">Carregando aula...</h1>
               <p class="lesson-subtitle" id="lesson-subtitle">Preparando flashcards frente e verso, cena ilustrada e áudios de estúdio.</p>
             </div>
-            <div class="lesson-stars-display" id="lesson-stars-display" title="Estrelas conquistadas nesta aula">☆☆☆☆☆</div>
+            <div class="lesson-stars-display" id="lesson-stars-display" title="Estrelas conquistadas nesta aula">
+              ☆☆☆☆☆
+            </div>
           </div>
 
+          <!-- 7-STAGE PEDAGOGICAL STEPPER (DINÂMICA DA APOSTILA FALAFÁCIL) -->
           <div class="stage-tabs" role="tablist" id="stage-tabs">
-            <button type="button" class="stage-tab active" data-stage="1" role="tab"><span class="st-num">1</span><span class="st-label">Flashcards</span></button>
-            <button type="button" class="stage-tab" data-stage="2" role="tab"><span class="st-num">2</span><span class="st-label">Descubra & Gramática</span></button>
-            <button type="button" class="stage-tab" data-stage="3" role="tab"><span class="st-num">3</span><span class="st-label">Repita (3 Ritmos)</span></button>
-            <button type="button" class="stage-tab" data-stage="4" role="tab"><span class="st-num">4</span><span class="st-label">Palavras Parecidas</span></button>
-            <button type="button" class="stage-tab" data-stage="5" role="tab"><span class="st-num">5</span><span class="st-label">Cena & Diálogo</span></button>
-            <button type="button" class="stage-tab" data-stage="6" role="tab"><span class="st-num">6</span><span class="st-label">Escreva & Monte</span></button>
-            <button type="button" class="stage-tab" data-stage="7" role="tab"><span class="st-num">7</span><span class="st-label">Prova Final (80%)</span></button>
+            <button type="button" class="stage-tab active" data-stage="1" role="tab">
+              <span class="st-num">1</span>
+              <span class="st-label">Flashcards</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="2" role="tab">
+              <span class="st-num">2</span>
+              <span class="st-label">Descubra & Gramática</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="3" role="tab">
+              <span class="st-num">3</span>
+              <span class="st-label">Repita (3 Ritmos)</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="4" role="tab">
+              <span class="st-num">4</span>
+              <span class="st-label">Palavras Parecidas</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="5" role="tab">
+              <span class="st-num">5</span>
+              <span class="st-label">Cena & Diálogo</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="6" role="tab">
+              <span class="st-num">6</span>
+              <span class="st-label">Escreva & Monte</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="7" role="tab">
+              <span class="st-num">7</span>
+              <span class="st-label">Prova Final (80%)</span>
+            </button>
           </div>
         </section>
 
+        <!-- STAGE BODY -->
         <section class="stage-viewport" id="stage-viewport">
           <div class="card">Carregando conteúdo da aula...</div>
         </section>
 
+        <!-- BOTTOM STAGE NAVIGATION -->
         <footer class="stage-footer-nav" id="stage-footer-nav">
           <button type="button" class="btn-secondary" id="btn-stage-prev">← Etapa Anterior</button>
           <div class="stage-indicator" id="stage-indicator">Etapa 1 de 7</div>
@@ -185,6 +241,7 @@
       </main>
     </div>
 
+    <!-- RIGHT DRAWER: AI TUTOR -->
     <aside class="tutor-drawer hidden" id="tutor-drawer" aria-label="Tutor de Inglês">
       <div class="tutor-header">
         <div>
@@ -206,7 +263,7 @@
     </aside>
   </div>
 
-  <!-- MODAL ADMIN -->
+  <!-- MODAL: PAINEL ADMIN (APROVAR / BLOQUEAR / MATRICULAR ALUNOS) -->
   <div class="modal-overlay hidden" id="modal-admin">
     <div class="modal-card modal-lg">
       <div class="modal-header">
@@ -257,7 +314,7 @@
     </div>
   </div>
 
-  <!-- MODAL APÊNDICES -->
+  <!-- MODAL: LIBRARY & APPENDICES (A-I) -->
   <div class="modal-overlay hidden" id="modal-guides">
     <div class="modal-card modal-lg">
       <div class="modal-header">
@@ -274,7 +331,7 @@
     </div>
   </div>
 
-  <!-- MODAL CADERNO -->
+  <!-- MODAL: REVISION NOTEBOOK (FAVORITES) -->
   <div class="modal-overlay hidden" id="modal-notebook">
     <div class="modal-card">
       <div class="modal-header">
@@ -288,9 +345,9 @@
     </div>
   </div>
 
-  <script src="./guides-data.js?v=3.1"></script>
-  <script src="./pedagogy-engine.js?v=3.1"></script>
-  <script src="./flashcards-engine.js?v=3.1"></script>
-  <script src="./app.js?v=3.1"></script>
+  <script src="./guides-data.js?v=3.0"></script>
+  <script src="./pedagogy-engine.js?v=3.0"></script>
+  <script src="./flashcards-engine.js?v=4.0"></script>
+  <script src="./app.js?v=4.0"></script>
 </body>
 </html>
