@@ -1,6 +1,6 @@
 -- ============================================================================
--- FalaFácil Studio (Plataforma Web) - Schema SQL Completo (Banco Isolado)
--- Execute este script no SQL Editor do NOVO projeto Supabase.
+-- FalaFácil Academy — Schema SQL Completo (Banco Isolado: mrncuwphauwpwxbxxqga)
+-- Execute no SQL Editor do Supabase caso ainda não tenha rodado.
 -- ============================================================================
 
 -- 1. Tabela de progresso dos alunos
@@ -9,8 +9,12 @@ CREATE TABLE IF NOT EXISTS public.user_progress (
   xp INTEGER DEFAULT 0,
   streak INTEGER DEFAULT 1,
   completed_lessons JSONB DEFAULT '[]'::jsonb,
+  state_json JSONB DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.user_progress
+  ADD COLUMN IF NOT EXISTS state_json JSONB DEFAULT '{}'::jsonb;
 
 -- 2. Tabela de perfis e controle de aprovação (Admin vs Aluno)
 CREATE TABLE IF NOT EXISTS public.profiles (
@@ -72,8 +76,8 @@ BEGIN
   )
   ON CONFLICT (id) DO NOTHING;
 
-  INSERT INTO public.user_progress (user_id, xp, streak, completed_lessons)
-  VALUES (NEW.id, 0, 1, '[]'::jsonb)
+  INSERT INTO public.user_progress (user_id, xp, streak, completed_lessons, state_json)
+  VALUES (NEW.id, 0, 1, '[]'::jsonb, '{}'::jsonb)
   ON CONFLICT (user_id) DO NOTHING;
 
   RETURN NEW;
@@ -84,3 +88,8 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+
+-- 8. Permissões para roles do Supabase
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_progress TO authenticated;
