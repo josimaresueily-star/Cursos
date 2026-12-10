@@ -1,6 +1,7 @@
-// FalaFácil Academy v4.3 — Motor de Flashcards Estilo Carta de Baralho com suporte a PNG (assets/images/flashcards)
+// FalaFácil Academy v4.4 — Motor de Flashcards Estilo Carta de Baralho com suporte a PNG e cache-busting
 window.FlashcardsEngine = (function () {
-  const IMAGE_BASE_PATH = 'assets/images/flashcards';
+  const IMAGE_BASE_PATH = '/assets/images/flashcards';
+  const ASSET_VERSION = '20261210';
 
   // Nomes de ficheiros de apoio para a Cena 1
   const SCENE_1_FILE_HINTS = {
@@ -155,7 +156,6 @@ window.FlashcardsEngine = (function () {
     "activate": "ativar",
     "active": "ativo",
     "actively": "ativamente",
-    "actually": "na verdade",
     "adaptable": "adaptável",
     "adapter": "adaptador",
     "adapting": "adaptando",
@@ -1221,6 +1221,13 @@ window.FlashcardsEngine = (function () {
       .replace(/^_+|_+$/g, '');
   }
 
+  function withAssetVersion(url) {
+    if (!url) return '';
+    if (!ASSET_VERSION) return url;
+    const sep = url.includes('?') ? '&' : '?';
+    return `${url}${sep}v=${encodeURIComponent(ASSET_VERSION)}`;
+  }
+
   function getImageCandidates(lessonId, card, cardIndex) {
     const cleanBase = IMAGE_BASE_PATH.replace(/\/+$/, '');
     const slug = slugifyWord(card.word);
@@ -1228,22 +1235,22 @@ window.FlashcardsEngine = (function () {
     const candidates = [];
 
     if (slug) {
-      candidates.push(`${cleanBase}/${slug}.png`);
+      candidates.push(withAssetVersion(`${cleanBase}/${slug}.png`));
     }
 
     if (Number(lessonId) === 1 && SCENE_1_FILE_HINTS[cardIndex]) {
       SCENE_1_FILE_HINTS[cardIndex].forEach((fileName) => {
-        candidates.push(`${cleanBase}/${fileName}`);
+        candidates.push(withAssetVersion(`${cleanBase}/${fileName}`));
       });
     }
 
     if (firstWordSlug && firstWordSlug !== slug) {
-      candidates.push(`${cleanBase}/${firstWordSlug}.png`);
+      candidates.push(withAssetVersion(`${cleanBase}/${firstWordSlug}.png`));
     }
 
     if (slug) {
       const numPrefix = String(cardIndex + 1).padStart(2, '0');
-      candidates.push(`${cleanBase}/${numPrefix}_${slug}.png`);
+      candidates.push(withAssetVersion(`${cleanBase}/${numPrefix}_${slug}.png`));
     }
 
     return Array.from(new Set(candidates));
@@ -1511,7 +1518,7 @@ window.FlashcardsEngine = (function () {
           data-fallbacks="${fallbackAttr}"
           alt="${escapeHtml(card.word)}"
           class="fc-card-artwork"
-          loading="lazy"
+          loading="eager"
         />
         <div class="fc-card-emblem fc-img-fallback" id="fc-img-fallback" style="display:none;">
           <div class="fc-suit-center">${card.isKeyword ? '⭐' : '🃏'}</div>
