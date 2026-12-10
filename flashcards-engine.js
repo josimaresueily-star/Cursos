@@ -23,7 +23,6 @@ window.FlashcardsEngine = (function () {
     "we're": "nós somos / nós estamos",
     "we'll": "nós vamos",
     "we've": "nós temos / nós já...",
-    "we've": "nós temos / nós já...",
     "they": "eles / elas",
     "they're": "eles são / eles estão",
     "they'll": "eles vão",
@@ -290,7 +289,6 @@ window.FlashcardsEngine = (function () {
     "put": "colocar / pôr",
     "pick": "pegar / escolher",
     "enjoy": "aproveitar / curtir",
-    "have": "ter",
 
     // Substantivos e adjetivos essenciais
     "name": "nome",
@@ -513,7 +511,7 @@ window.FlashcardsEngine = (function () {
   }
 
   function highlightWordInSentence(sentence, word) {
-    const escaped = word.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(`(^|[^A-Za-zÀ-ÿ0-9'-])(${escaped})(?=$|[^A-Za-zÀ-ÿ0-9'-])`, 'gi');
     return escapeHtml(sentence).replace(regex, '$1<mark class="fc-mark">$2</mark>');
   }
