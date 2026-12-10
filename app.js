@@ -1,8 +1,8 @@
 // ==========================================
 // 1. CONFIGURAÇÃO SUPABASE (PREENCHA SUAS CHAVES)
 // ==========================================
-const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
-const SUPABASE_ANON_KEY = 'SUA_ANON_KEY_PUBLICA_AQUI';
+const SUPABASE_URL = 'https://bserkvjjyecimlzmkot.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ni34jQCcR0y-GK0PGtgvSQ_81us-6DT';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
