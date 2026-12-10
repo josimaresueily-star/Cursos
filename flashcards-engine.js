@@ -1,5 +1,19 @@
-// FalaFácil Academy v4.1 — Motor de Flashcards Estilo Carta de Baralho (Vocabulário Exclusivo por Cena)
+// FalaFácil Academy v4.2 — Motor de Flashcards Estilo Carta de Baralho com suporte a PNG (assets/images/flashcards)
 window.FlashcardsEngine = (function () {
+  const IMAGE_BASE_PATH = 'assets/images/flashcards';
+
+  // Nomes de ficheiros da Cena 1 conforme organização no repositório
+  const SCENE_1_FILE_HINTS = {
+    0: ['01_name.png', 'name.png'],
+    1: ['02_meet.png', 'meet.png'],
+    2: ['03_pleasure.png', 'pleasure.png'],
+    3: ['04_live.png', 'live.png'],
+    4: ['05_work.png', 'work.png'],
+    5: ['06_technology.png', 'technology.png'],
+    6: ['07_learning.png', 'learning.png'],
+    7: ['08_living.png', 'living.png']
+  };
+
   // Vocabulário curado exclusivo das 65 cenas (Módulos 1, 2 e 3)
   const SCENE_VOCABULARY = {
     1: [["name", "nome"], ["meet", "conhecer / encontrar"], ["pleasure", "prazer"], ["live", "morar / viver"], ["work", "trabalhar"], ["technology", "tecnologia"], ["learning", "aprendendo"], ["living", "sustento / profissão"]],
@@ -71,7 +85,6 @@ window.FlashcardsEngine = (function () {
 
   // Dicionário contextual complementar para apoio e fallback
   const PT_DICTIONARY = {
-    // Pronomes, contrações e perguntas
     "i": "eu", "i'm": "eu sou / eu estou", "i'd": "eu gostaria / eu teria",
     "i'll": "eu vou / eu irei", "i've": "eu tenho / eu já...",
     "you": "você / vocês", "you're": "você é / você está", "you'd": "você gostaria / você teria",
@@ -131,7 +144,6 @@ window.FlashcardsEngine = (function () {
     "please": "por favor", "thanks": "obrigado(a)", "thank": "agradecer",
     "sorry": "desculpe / sinto muito", "excuse": "com licença / desculpar",
     "hi": "oi", "hello": "olá", "hey": "ei / oi", "bye": "tchau", "goodbye": "adeus / tchau",
-    // Vocabulário curado das 65 cenas
     "aboard": "a bordo",
     "abordagem e documentos: turn off": "desligar",
     "above": "acima",
@@ -1182,6 +1194,7 @@ window.FlashcardsEngine = (function () {
     lessonId: null,
     isCurated: true,
     onlyKeyVocab: false,
+    useArtwork: true,
     cards: [],
     currentIndex: 0,
     flipped: false,
@@ -1197,6 +1210,35 @@ window.FlashcardsEngine = (function () {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
+  }
+
+  function slugifyWord(word) {
+    return String(word || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+  }
+
+  function getImageCandidates(lessonId, card, cardIndex) {
+    const cleanBase = IMAGE_BASE_PATH.replace(/\/+$/, '');
+    const slug = slugifyWord(card.word);
+    const candidates = [];
+
+    if (Number(lessonId) === 1 && SCENE_1_FILE_HINTS[cardIndex]) {
+      SCENE_1_FILE_HINTS[cardIndex].forEach((fileName) => {
+        candidates.push(`${cleanBase}/${fileName}`);
+      });
+    }
+
+    if (slug) {
+      candidates.push(`${cleanBase}/${slug}.png`);
+      const numPrefix = String(cardIndex + 1).padStart(2, '0');
+      candidates.push(`${cleanBase}/${numPrefix}_${slug}.png`);
+    }
+
+    return Array.from(new Set(candidates));
   }
 
   function normalizeDisplayWord(raw) {
@@ -1271,7 +1313,6 @@ window.FlashcardsEngine = (function () {
     };
   }
 
-  // Gera APENAS a explicação de em qual contexto a palavra/expressão pode ser usada
   function buildUsageContextExplanation(card, lesson) {
     const lower = (card.word || '').toLowerCase().trim();
     const cat = (lesson && lesson.category) || 'Cotidiano';
@@ -1300,7 +1341,6 @@ window.FlashcardsEngine = (function () {
     const pronGuide = window.PRONUNCIATION_GUIDE || [];
     const falseFriends = window.FALSE_FRIENDS || [];
 
-    // Modo exclusivo: usa apenas as palavras/expressões definidas para cada cena (1 a 65)
     if (Array.isArray(curatedList) && curatedList.length > 0) {
       return curatedList.map(([rawEn, rawPt], idx) => {
         const cleanEn = String(rawEn || '').trim();
@@ -1328,7 +1368,6 @@ window.FlashcardsEngine = (function () {
       });
     }
 
-    // Fallback caso alguma aula fora de 1..65 seja carregada no futuro
     const dialogue = (lesson && lesson.dialogue) || [];
     const sceneLines = [];
 
@@ -1386,6 +1425,7 @@ window.FlashcardsEngine = (function () {
         lessonId: lesson.id,
         isCurated,
         onlyKeyVocab: false,
+        useArtwork: true,
         cards: extractSceneFlashcards(lesson),
         currentIndex: 0,
         flipped: false,
@@ -1437,6 +1477,65 @@ window.FlashcardsEngine = (function () {
     });
   }
 
+  function renderFrontVisual(lessonId, card, cardIndex, isMastered, isReview) {
+    const statusBadge = isMastered
+      ? '<span class="fc-status-pill ok">✅ Já sei</span>'
+      : (isReview ? '<span class="fc-status-pill warn">🟠 Revisar</span>' : '');
+
+    if (!deckState.useArtwork) {
+      return `
+        <div class="fc-card-emblem">
+          <div class="fc-suit-center">${card.isKeyword ? '⭐' : '🃏'}</div>
+          ${statusBadge}
+        </div>
+      `;
+    }
+
+    const candidates = getImageCandidates(lessonId, card, cardIndex);
+    const primarySrc = candidates[0] || '';
+    const fallbackAttr = escapeHtml(JSON.stringify(candidates.slice(1)));
+
+    return `
+      <div class="fc-card-artwork-wrap">
+        <img
+          id="fc-card-img"
+          src="${escapeHtml(primarySrc)}"
+          data-fallbacks="${fallbackAttr}"
+          alt="${escapeHtml(card.word)}"
+          class="fc-card-artwork"
+          loading="lazy"
+        />
+        <div class="fc-card-emblem fc-img-fallback" id="fc-img-fallback" style="display:none;">
+          <div class="fc-suit-center">${card.isKeyword ? '⭐' : '🃏'}</div>
+        </div>
+        ${statusBadge ? `<div class="fc-artwork-status">${statusBadge}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function attachArtworkFallbackHandler() {
+    const imgEl = document.getElementById('fc-card-img');
+    const fallbackEl = document.getElementById('fc-img-fallback');
+    if (!imgEl || !fallbackEl) return;
+
+    let fallbacks = [];
+    try {
+      fallbacks = JSON.parse(imgEl.getAttribute('data-fallbacks') || '[]');
+    } catch (_) {
+      fallbacks = [];
+    }
+
+    let attempt = 0;
+    imgEl.addEventListener('error', () => {
+      if (attempt < fallbacks.length) {
+        imgEl.src = fallbacks[attempt++];
+      } else {
+        imgEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+      }
+    });
+  }
+
   function renderStage(lesson, container, ctx) {
     lastRenderArgs = { lesson, container, ctx };
     bindGlobalKeyboardOnce();
@@ -1468,11 +1567,19 @@ window.FlashcardsEngine = (function () {
     const isFav = ctx.isFavorite(card.word);
     const usageExplanation = buildUsageContextExplanation(card, lesson);
 
+    const viewToggleHtml = `
+      <button type="button" class="btn-ghost-sm ${deckState.useArtwork ? 'active' : ''}" id="fc-toggle-artwork" title="Alternar ilustração PNG e modo clássico">
+        ${deckState.useArtwork ? '🖼️ Com PNG' : '🃏 Clássica'}
+      </button>
+    `;
+
     const headerActionsHtml = deckState.isCurated
       ? `<div class="fc-filter-group">
+           ${viewToggleHtml}
            <span class="btn-ghost-sm active" style="cursor:default;">Vocabulário da Cena (${deckState.cards.length})</span>
          </div>`
       : `<div class="fc-filter-group">
+           ${viewToggleHtml}
            <button type="button" class="btn-ghost-sm ${!deckState.onlyKeyVocab ? 'active' : ''}" id="fc-mode-all">
              Todas (${deckState.cards.length})
            </button>
@@ -1493,7 +1600,6 @@ window.FlashcardsEngine = (function () {
           ${headerActionsHtml}
         </div>
 
-        <!-- Barra de progresso do baralho -->
         <div class="fc-progress-wrap">
           <div class="fc-progress-meta">
             <span>Carta <strong>${deckState.currentIndex + 1}</strong> de <strong>${visibleCards.length}</strong></span>
@@ -1504,9 +1610,7 @@ window.FlashcardsEngine = (function () {
           </div>
         </div>
 
-        <!-- WORKBENCH 3 COLUNAS: EXPLICAÇÃO DE USO (ESQUERDA) | CARTA DE BARALHO (CENTRO) | BOTÕES (DIREITA) -->
         <div class="fc-workbench">
-          <!-- COLUNA ESQUERDA: APENAS EXPLICAÇÃO DE CONTEXTO DE USO -->
           <aside class="fc-usage-panel" aria-label="Contexto de uso da palavra">
             <div class="fc-usage-title">💡 Contexto de Uso</div>
             <p class="fc-usage-text">${escapeHtml(usageExplanation)}</p>
@@ -1520,7 +1624,6 @@ window.FlashcardsEngine = (function () {
             ` : ''}
           </aside>
 
-          <!-- COLUNA CENTRAL: CARTA DE BARALHO (PALAVRA EMBAIXO / SIGNIFICADO ATRÁS) -->
           <div class="fc-card-stage">
             <div
               class="fc-playing-card ${deckState.flipped ? 'is-flipped' : ''} ${isMastered ? 'is-mastered' : ''}"
@@ -1529,7 +1632,6 @@ window.FlashcardsEngine = (function () {
               role="button"
               aria-label="Carta de flashcard. Clique para virar automaticamente."
             >
-              <!-- FRENTE DA CARTA -->
               <div class="fc-face fc-front">
                 <div class="fc-card-top-row">
                   <div class="fc-corner-pip">
@@ -1542,21 +1644,14 @@ window.FlashcardsEngine = (function () {
                   </div>
                 </div>
 
-                <div class="fc-card-emblem">
-                  <div class="fc-suit-center">${card.isKeyword ? '⭐' : '🃏'}</div>
-                  ${isMastered
-                    ? '<span class="fc-status-pill ok">✅ Já sei</span>'
-                    : (isReview ? '<span class="fc-status-pill warn">🟠 Revisar</span>' : '')}
-                </div>
+                ${renderFrontVisual(lesson.id, card, deckState.currentIndex, isMastered, isReview)}
 
-                <!-- PALAVRA EMBAIXO -->
                 <div class="fc-front-bottom">
                   <div class="fc-word-bottom">${escapeHtml(card.word)}</div>
                   <div class="fc-tap-hint">Toque na carta para virar</div>
                 </div>
               </div>
 
-              <!-- VERSO DA CARTA (ATRÁS: SIGNIFICADO) -->
               <div class="fc-face fc-back">
                 <div class="fc-card-top-row">
                   <div class="fc-corner-pip">
@@ -1587,7 +1682,6 @@ window.FlashcardsEngine = (function () {
             </div>
           </div>
 
-          <!-- COLUNA DIREITA: BOTÕES ANTERIOR, PRÓXIMO, PRATICAR DE NOVO E JÁ SEI -->
           <aside class="fc-actions-panel" aria-label="Controles do baralho">
             <div class="fc-nav-pair">
               <button type="button" class="btn-fc-nav" id="fc-prev" ${deckState.currentIndex === 0 ? 'disabled' : ''}>
@@ -1618,7 +1712,8 @@ window.FlashcardsEngine = (function () {
       </div>
     `;
 
-    // Clique na carta vira automaticamente
+    attachArtworkFallbackHandler();
+
     const flipCard = document.getElementById('fc-flip-card');
     flipCard.addEventListener('click', (e) => {
       if (e.target.closest('[data-no-flip]')) return;
@@ -1692,6 +1787,14 @@ window.FlashcardsEngine = (function () {
       deckState.flipped = false;
       renderStage(lesson, container, ctx);
     });
+
+    const toggleArtworkBtn = document.getElementById('fc-toggle-artwork');
+    if (toggleArtworkBtn) {
+      toggleArtworkBtn.addEventListener('click', () => {
+        deckState.useArtwork = !deckState.useArtwork;
+        renderStage(lesson, container, ctx);
+      });
+    }
 
     const modeAllBtn = document.getElementById('fc-mode-all');
     if (modeAllBtn) {
