@@ -1,4 +1,4 @@
-// FalaFácil Academy — Controlador Unificado (Auth/Aprovação + Painel Admin + 65 Aulas + Áudio de Estúdio)
+// FalaFácil Academy — Controlador Unificado (Auth/Aprovação + Painel Admin + 65 Aulas + Flashcards + Áudio de Estúdio)
 (function () {
   // =========================================================================
   // 1. CONFIGURAÇÃO SUPABASE (PROJETO ISOLADO: mrncuwphauwpwxbxxqga)
@@ -527,7 +527,7 @@
   }
 
   // =========================================================================
-  // 7. NAVEGAÇÃO ENTRE AULAS E AS 6 ETAPAS PEDAGÓGICAS
+  // 7. NAVEGAÇÃO ENTRE AULAS E AS 7 ETAPAS PEDAGÓGICAS
   // =========================================================================
   function selectLesson(id, stage = 1) {
     stopAudio();
@@ -576,11 +576,11 @@
       tab.classList.toggle('active', st === activeStage);
     });
 
-    document.getElementById('stage-indicator').textContent = `Etapa ${activeStage} de 6`;
+    document.getElementById('stage-indicator').textContent = `Etapa ${activeStage} de 7`;
     document.getElementById('btn-stage-prev').disabled = activeStage <= 1;
 
     const btnNext = document.getElementById('btn-stage-next');
-    if (activeStage < 6) {
+    if (activeStage < 7) {
       btnNext.textContent = `Continuar para Etapa ${activeStage + 1} →`;
     } else {
       btnNext.textContent = activeLessonId < allLessons.length ? 'Ir para Próxima Aula →' : 'Concluir Curso 🎉';
@@ -592,12 +592,31 @@
     const viewport = document.getElementById('stage-viewport');
     if (!lesson || !viewport) return;
 
-    if (activeStage === 1) renderStage1Masterclass(lesson, viewport);
-    else if (activeStage === 2) renderStage2Vocabulary(lesson, viewport);
-    else if (activeStage === 3) renderStage3Phrases(lesson, viewport);
-    else if (activeStage === 4) renderStage4Dialogue(lesson, viewport);
-    else if (activeStage === 5) renderStage5Builder(lesson, viewport);
-    else if (activeStage === 6) renderStage6Evaluation(lesson, viewport);
+    if (activeStage === 1 && window.FlashcardsEngine) {
+      window.FlashcardsEngine.renderStage(lesson, viewport, {
+        speakText,
+        playStudioDialogue,
+        isFavorite: (word) => (state.favorites || []).some(f => f.en.toLowerCase() === word.toLowerCase()),
+        toggleFavorite: (item) => {
+          const idx = (state.favorites || []).findIndex(f => f.en.toLowerCase() === item.en.toLowerCase());
+          if (idx >= 0) state.favorites.splice(idx, 1);
+          else state.favorites.push(item);
+          saveState();
+        },
+        goToNextStage: () => {
+          activeStage = 2;
+          renderStageTabs();
+          renderActiveStage();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    }
+    else if (activeStage === 2) renderStage1Masterclass(lesson, viewport);
+    else if (activeStage === 3) renderStage2Vocabulary(lesson, viewport);
+    else if (activeStage === 4) renderStage3Phrases(lesson, viewport);
+    else if (activeStage === 5) renderStage4Dialogue(lesson, viewport);
+    else if (activeStage === 6) renderStage5Builder(lesson, viewport);
+    else if (activeStage === 7) renderStage6Evaluation(lesson, viewport);
   }
 
   function renderStage1Masterclass(lesson, container) {
@@ -1204,8 +1223,8 @@
               isAdminRow
                 ? '<span class="muted-xs">Conta Principal</span>'
                 : isApproved
-                ? `<button type="button" class="btn-ghost-sm" data-toggle-approve="${p.id}" data-val="false">Bloquear</button>`
-                : `<button type="button" class="btn-primary-sm" data-toggle-approve="${p.id}" data-val="true">Aprovar Acesso</button>`
+                  ? `<button type="button" class="btn-ghost-sm" data-toggle-approve="${p.id}" data-val="false">Bloquear</button>`
+                  : `<button type="button" class="btn-primary-sm" data-toggle-approve="${p.id}" data-val="true">Aprovar Acesso</button>`
             }
           </td>
         </tr>
@@ -1349,7 +1368,7 @@
     const favs = state.favorites || [];
 
     if (!favs.length) {
-      body.innerHTML = `<p class="muted-sm">Você ainda não salvou frases favoritas. Clique em <strong>"☆ Salvar"</strong> na Etapa 3 de qualquer aula para montar seu caderno personalizado.</p>`;
+      body.innerHTML = `<p class="muted-sm">Você ainda não salvou palavras ou frases favoritas. Clique em <strong>"☆ Salvar"</strong> nos Flashcards ou na Etapa 4 para montar seu caderno personalizado.</p>`;
     } else {
       body.innerHTML = favs.map((f, idx) => `
         <div class="phrase-card" style="padding:14px;">
@@ -1425,8 +1444,8 @@
     if (!reply) {
       const samplePhrase = (lesson.phrases && lesson.phrases[0]) ? `"${lesson.phrases[0].en}" (${lesson.phrases[0].pt})` : '';
       reply = `Na aula <strong>${lesson.title}</strong> (${lesson.category}), o foco principal é: ${mc.objective}<br/><br/>` +
-              `<strong>Estrutura-chave:</strong> ${mc.formulas[0]?.pattern} — ${mc.formulas[0]?.explain}<br/><br/>` +
-              (samplePhrase ? `<strong>Exemplo modelo:</strong> ${samplePhrase}.` : '');
+        `<strong>Estrutura-chave:</strong> ${mc.formulas[0]?.pattern} — ${mc.formulas[0]?.explain}<br/><br/>` +
+        (samplePhrase ? `<strong>Exemplo modelo:</strong> ${samplePhrase}.` : '');
     }
 
     const typingEl = document.getElementById(typingId);
@@ -1509,7 +1528,7 @@
     });
 
     document.getElementById('btn-stage-next').addEventListener('click', () => {
-      if (activeStage < 6) {
+      if (activeStage < 7) {
         activeStage++;
         renderStageTabs();
         renderActiveStage();
@@ -1593,5 +1612,5 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  init();
 })();

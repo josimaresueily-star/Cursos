@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FalaFácil Academy — Curso Completo de Inglês na Prática</title>
-  <meta name="description" content="Plataforma completa de curso de inglês com 3 módulos, 10 níveis, 65 aulas detalhadas, explicações gramaticais e culturais, áudios de estúdio, tutor interativo e gestão de alunos." />
+  <meta name="description" content="Plataforma completa de curso de inglês com 3 módulos, 10 níveis, 65 aulas detalhadas, flashcards por cena, explicações gramaticais e culturais, áudios de estúdio, tutor interativo e gestão de alunos." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -63,7 +63,7 @@
   </section>
 
   <!-- =====================================================================
-       TELA 2: AMBIENTE DE ESTUDO (65 AULAS + TUTOR IA + PAINEL ADMIN)
+       TELA 2: AMBIENTE DE ESTUDO (65 AULAS + FLASHCARDS + TUTOR IA + ADMIN)
   ====================================================================== -->
   <div id="app-shell" class="app-shell hidden">
     <!-- SIDEBAR CURRICULUM -->
@@ -180,37 +180,41 @@
             <div class="lesson-emoji-box" id="lesson-emoji">👋</div>
             <div>
               <h1 id="lesson-title">Carregando aula...</h1>
-              <p class="lesson-subtitle" id="lesson-subtitle">Preparando explicações detalhadas, exemplos e áudios de estúdio.</p>
+              <p class="lesson-subtitle" id="lesson-subtitle">Preparando flashcards da cena, explicações detalhadas e áudios de estúdio.</p>
             </div>
             <div class="lesson-stars-display" id="lesson-stars-display" title="Estrelas conquistadas nesta aula">
               ☆☆☆☆☆
             </div>
           </div>
 
-          <!-- 6-STAGE PEDAGOGICAL STEPPER -->
+          <!-- 7-STAGE PEDAGOGICAL STEPPER -->
           <div class="stage-tabs" role="tablist" id="stage-tabs">
             <button type="button" class="stage-tab active" data-stage="1" role="tab">
               <span class="st-num">1</span>
-              <span class="st-label">Aula & Gramática</span>
+              <span class="st-label">Flashcards da Cena</span>
             </button>
             <button type="button" class="stage-tab" data-stage="2" role="tab">
               <span class="st-num">2</span>
-              <span class="st-label">Vocabulário</span>
+              <span class="st-label">Aula & Gramática</span>
             </button>
             <button type="button" class="stage-tab" data-stage="3" role="tab">
               <span class="st-num">3</span>
-              <span class="st-label">Frases Comentadas</span>
+              <span class="st-label">Vocabulário</span>
             </button>
             <button type="button" class="stage-tab" data-stage="4" role="tab">
               <span class="st-num">4</span>
-              <span class="st-label">Diálogo em Estúdio</span>
+              <span class="st-label">Frases Comentadas</span>
             </button>
             <button type="button" class="stage-tab" data-stage="5" role="tab">
               <span class="st-num">5</span>
-              <span class="st-label">Oficina de Frases</span>
+              <span class="st-label">Diálogo em Estúdio</span>
             </button>
             <button type="button" class="stage-tab" data-stage="6" role="tab">
               <span class="st-num">6</span>
+              <span class="st-label">Oficina de Frases</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="7" role="tab">
+              <span class="st-num">7</span>
               <span class="st-label">Avaliação Final</span>
             </button>
           </div>
@@ -224,7 +228,7 @@
         <!-- BOTTOM STAGE NAVIGATION -->
         <footer class="stage-footer-nav" id="stage-footer-nav">
           <button type="button" class="btn-secondary" id="btn-stage-prev">← Etapa Anterior</button>
-          <div class="stage-indicator" id="stage-indicator">Etapa 1 de 6</div>
+          <div class="stage-indicator" id="stage-indicator">Etapa 1 de 7</div>
           <button type="button" class="btn-primary" id="btn-stage-next">Continuar para Etapa 2 →</button>
         </footer>
       </main>
@@ -326,7 +330,7 @@
       <div class="modal-header">
         <div>
           <h2>🔖 Meu Caderno de Revisão</h2>
-          <p class="muted-sm">Frases salvas nas aulas para praticar com áudio.</p>
+          <p class="muted-sm">Palavras e frases salvas nas aulas para praticar com áudio.</p>
         </div>
         <button type="button" class="icon-btn" data-close-modal="modal-notebook">✕</button>
       </div>
@@ -336,6 +340,7 @@
 
   <script src="./guides-data.js"></script>
   <script src="./pedagogy-engine.js"></script>
+  <script src="./flashcards-engine.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
