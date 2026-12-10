@@ -1462,8 +1462,8 @@ button, input, select {
 
 /* Estilos para Ilustrações em Quadrinhos nos Flashcards */
 .fc-illustration-box {
-  width: 180px;
-  height: 110px;
+  width: 150px;
+  height: 210px;
   max-width: 100%;
   margin: 10px auto;
   border-radius: var(--radius-md);
