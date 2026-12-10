@@ -1479,7 +1479,8 @@ button, input, select {
 .fc-comic-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #f8fafc;
   transition: transform 0.2s ease;
 }
 
