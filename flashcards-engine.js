@@ -737,6 +737,10 @@ window.FlashcardsEngine = (function () {
     const isMastered = Boolean(deckState.mastered[card.key]);
     const isReview = Boolean(deckState.reviewAgain[card.key]);
     const isFav = ctx.isFavorite(card.word);
+    const imageFilename = card.word.toLowerCase()
+      .replace(/['’]/g, '')
+      .replace(/[^a-z0-9]+/g, '-');
+    const imageUrl = `./assets/images/flashcards/${imageFilename}.png`;
 
     container.innerHTML = `
       <div class="card">
@@ -776,10 +780,21 @@ window.FlashcardsEngine = (function () {
             <div class="fc-face fc-front">
               <div class="fc-face-top">
                 <span class="fc-tag ${card.isKeyword ? 'kw' : ''}">
-                  ${card.isKeyword ? '⭐ Palavra-chave da Aula' : '🎬 Palavra da Cena'}
-                  ${card.occurrences > 1 ? ` • ${card.occurrences}x na cena` : ''}
+                  ${card.isKeyword ? '⭐ Palavra-chave' : '🎬 Palavra da Cena'}
+                  ${card.occurrences > 1 ? ` • ${card.occurrences}x` : ''}
                 </span>
                 ${isMastered ? '<span class="fc-status-pill ok">✅ Dominada</span>' : (isReview ? '<span class="fc-status-pill warn">🔄 Revisar</span>' : '')}
+              </div>
+
+              <!-- Área de Ilustração (Quadrinho) -->
+              <div class="fc-illustration-box">
+                <img src="${imageUrl}"
+                     alt="${escapeHtml(card.word)}"
+                     class="fc-comic-img"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="fc-fallback-emoji" style="display:none;">
+                  ${card.isKeyword ? '⭐' : '🎬'}
+                </div>
               </div>
 
               <div class="fc-word-main">${escapeHtml(card.word)}</div>
@@ -791,7 +806,7 @@ window.FlashcardsEngine = (function () {
                 <button type="button" class="btn-audio slow" id="fc-btn-slow">🐢 0.75x</button>
               </div>
 
-              <div class="fc-flip-hint">👆 Clique no cartão (ou aperte Espaço) para ver o significado e a frase da cena</div>
+              <div class="fc-flip-hint">👆 Clique para ver o significado e a frase da cena</div>
             </div>
 
             <!-- VERSO DO CARTÃO -->
