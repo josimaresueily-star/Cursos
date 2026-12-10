@@ -2,7 +2,7 @@
 // 1. CONFIGURAÇÃO SUPABASE (PREENCHA COM AS CREDENCIAIS DO NOVO PROJETO)
 // ============================================================================
 const SUPABASE_URL = 'https://COLE-AQUI-A-URL-DO-NOVO-PROJETO.supabase.co';
-const SUPABASE_ANON_KEY = 'COLE-AQUI-A-CHAVE-ANON-PUBLICA-DO-NOVO-PROJETO';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ybmN1d3BoYXV3cHd4Ynh4cWdhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTE3MTUsImV4cCI6MjExMjQ2NzcxNX0.3b14ZCu_fFlCK5fr1GCeEszSxFkViQWyyrcT0sgdGRs';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
