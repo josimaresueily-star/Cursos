@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FalaFácil Studio — Plataforma Web de Inglês</title>
+  <title>FalaFácil Academy — Curso Completo de Inglês na Prática</title>
+  <meta name="description" content="Plataforma completa de curso de inglês com 3 módulos, 10 níveis, 65 aulas detalhadas, explicações gramaticais e culturais, áudios de estúdio, tutor interativo e gestão de alunos." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <!-- =========================================================
-       TELA DE AUTENTICAÇÃO (ENTRAR / SOLICITAR CADASTRO)
-  ========================================================== -->
+  <!-- =====================================================================
+       TELA 1: PORTAL DE ACESSO (ENTRAR / SOLICITAR CADASTRO COM APROVAÇÃO)
+  ====================================================================== -->
   <section id="auth-screen" class="auth-wrapper">
     <div class="auth-card">
-      <div class="badge-pro">⚡ PLATAFORMA WEB PRO</div>
-      <h1 class="brand-title">FalaFácil <span>Studio</span></h1>
+      <div class="badge-pro">⚡ PLATAFORMA WEB PRO • 65 AULAS</div>
+      <h1 class="brand-title-auth">FalaFácil <span>Academy</span></h1>
       <p id="auth-subtitle" class="auth-subtitle">
         Acesso exclusivo para alunos matriculados. Entre com seu e-mail e senha.
       </p>
 
-      <!-- Abas Login / Cadastro -->
       <div class="auth-tabs">
         <button type="button" id="tab-login" class="auth-tab active">Entrar</button>
         <button type="button" id="tab-register" class="auth-tab">Solicitar Cadastro</button>
@@ -38,7 +38,7 @@
           <label for="login-password">Senha</label>
           <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
         </div>
-        <button type="submit" id="btn-login" class="btn-primary">Entrar na Plataforma</button>
+        <button type="submit" id="btn-login" class="btn-gold">Entrar na Plataforma</button>
       </form>
 
       <!-- Formulário de Solicitação de Cadastro -->
@@ -55,140 +55,287 @@
           <label for="reg-password">Criar senha (mín. 6 caracteres)</label>
           <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required autocomplete="new-password" />
         </div>
-        <button type="submit" id="btn-register" class="btn-primary">Enviar Solicitação de Acesso</button>
+        <button type="submit" id="btn-register" class="btn-gold">Enviar Solicitação de Acesso</button>
       </form>
 
       <div id="auth-feedback" class="auth-feedback hidden"></div>
     </div>
   </section>
 
-  <!-- =========================================================
-       APLICAÇÃO PRINCIPAL (DASHBOARD DO ALUNO + PAINEL ADMIN)
-  ========================================================== -->
-  <div id="app-screen" class="app-wrapper hidden">
-    <header class="topbar">
-      <div class="topbar-left">
-        <span class="logo-text">FalaFácil <span>Studio</span></span>
-        <span id="role-badge" class="role-badge hidden">ADMIN</span>
+  <!-- =====================================================================
+       TELA 2: AMBIENTE DE ESTUDO (65 AULAS + TUTOR IA + PAINEL ADMIN)
+  ====================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- SIDEBAR CURRICULUM -->
+    <aside class="sidebar" id="sidebar" aria-label="Grade do Curso">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">FF</div>
+          <div>
+            <div class="brand-title">FalaFácil Academy</div>
+            <div class="brand-sub">Curso Completo • 65 Aulas</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn mobile-only" id="btn-close-sidebar" aria-label="Fechar menu">✕</button>
       </div>
 
-      <div class="topbar-right">
-        <div class="stat-pill" title="Experiência acumulada">⭐ <span id="stat-xp">0</span> XP</div>
-        <div class="stat-pill" title="Sequência de dias">🔥 <span id="stat-streak">1</span>d</div>
-
-        <button type="button" id="btn-nav-courses" class="nav-btn active">Aulas</button>
-        <button type="button" id="btn-nav-tutor" class="nav-btn">Tutor IA</button>
-        <button type="button" id="btn-nav-admin" class="nav-btn admin-only hidden">Painel Admin</button>
-        <button type="button" id="btn-logout" class="btn-logout">Sair</button>
+      <!-- Overall Progress Card -->
+      <div class="sidebar-progress-box">
+        <div class="progress-row">
+          <span>Progresso do Curso</span>
+          <strong id="sidebar-pct">0%</strong>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="sidebar-progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="sidebar-stats-mini">
+          <span title="Total de estrelas">⭐ <strong id="stat-stars">0</strong></span>
+          <span title="Ofensiva diária">🔥 <strong id="stat-streak">1</strong>d</span>
+          <span title="Aulas concluídas">🎓 <strong id="stat-lessons">0</strong>/65</span>
+        </div>
       </div>
-    </header>
 
-    <main class="main-container">
-      <!-- VISÃO 1: MÓDULOS E CENÁRIOS DE ESTUDO -->
-      <section id="view-courses" class="view-section">
-        <div class="section-header">
-          <div>
-            <h2>Trilha de Fluência</h2>
-            <p class="muted">Escolha um módulo para praticar diálogos, audição e pronúncia.</p>
-          </div>
-          <div class="progress-summary">
-            <span id="completed-count">0</span> lições concluídas
+      <!-- Search & Filter -->
+      <div class="sidebar-search">
+        <input type="search" id="course-search" placeholder="🔍 Buscar aula, tema ou expressão..." autocomplete="off" />
+        <div class="filter-pills">
+          <button type="button" class="pill active" data-filter="all">Todas</button>
+          <button type="button" class="pill" data-filter="inprogress">Em curso</button>
+          <button type="button" class="pill" data-filter="done">Concluídas</button>
+        </div>
+      </div>
+
+      <!-- Modules & Levels Accordion -->
+      <nav class="curriculum-nav" id="curriculum-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn-sidebar-tool" id="btn-open-guides">📚 Biblioteca & Apêndices (A–I)</button>
+        <button type="button" class="btn-sidebar-tool" id="btn-open-notebook">🔖 Meu Caderno de Revisão (<span id="fav-count">0</span>)</button>
+      </div>
+    </aside>
+
+    <!-- OVERLAY FOR MOBILE SIDEBAR -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-area">
+      <!-- TOP NAVBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="btn-open-sidebar" aria-label="Abrir grade">☰</button>
+          <div class="breadcrumb" id="topbar-breadcrumb">
+            <span class="crumb-mod">Módulo Iniciante</span>
+            <span class="crumb-sep">›</span>
+            <span class="crumb-lvl">Nível 1</span>
           </div>
         </div>
 
-        <div id="modules-grid" class="modules-grid"></div>
-
-        <!-- Área de Estudo da Lição Ativa -->
-        <div id="lesson-player" class="lesson-player hidden">
-          <div class="lesson-header">
-            <button type="button" id="btn-back-modules" class="btn-secondary">← Voltar aos módulos</button>
-            <h3 id="lesson-title">Título do Cenário</h3>
-            <span id="lesson-step-counter" class="step-badge">1 / 1</span>
+        <div class="topbar-controls">
+          <div class="control-group" title="Configurações de Áudio e Voz">
+            <select id="select-accent" aria-label="Sotaque">
+              <option value="en-US">🇺🇸 Inglês EUA</option>
+              <option value="en-GB">🇬🇧 Inglês UK</option>
+            </select>
+            <select id="select-voice-gender" aria-label="Voz do Aluno">
+              <option value="female">👩 Voz Feminina</option>
+              <option value="male">👨 Voz Masculina</option>
+            </select>
+            <select id="select-rate" aria-label="Velocidade da Fala">
+              <option value="0.75">🐢 0.75x</option>
+              <option value="0.95" selected>🎧 1.0x</option>
+              <option value="1.15">⚡ 1.15x</option>
+            </select>
           </div>
 
-          <div class="phrase-card">
-            <p class="phrase-en" id="phrase-en">Loading...</p>
-            <p class="phrase-pt" id="phrase-pt">Carregando...</p>
-            <div class="phrase-actions">
-              <button type="button" id="btn-play-audio" class="btn-secondary">🔊 Ouvir Pronúncia</button>
-              <button type="button" id="btn-next-step" class="btn-primary">Próxima Frase →</button>
+          <button type="button" class="btn-topbar-accent" id="btn-toggle-tutor" title="Abrir Tutor de Inglês">
+            🤖 Tutor IA
+          </button>
+
+          <button type="button" class="btn-topbar-admin hidden" id="btn-open-admin" title="Gerenciar Alunos e Aprovações">
+            🛡️ Painel Admin
+          </button>
+
+          <button type="button" class="btn-topbar-account" id="btn-logout" title="Encerrar sessão">
+            <span id="account-label">👤 Sair</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- COURSE CONTENT CONTAINER -->
+      <main class="course-container" id="course-container">
+        <!-- Hero Banner of Active Lesson -->
+        <section class="lesson-hero" id="lesson-hero">
+          <div class="lesson-hero-top">
+            <span class="lesson-badge" id="lesson-badge">MÓDULO 1 • NÍVEL 1 • AULA 01</span>
+            <div class="lesson-hero-actions">
+              <button type="button" class="btn-ghost-sm" id="btn-podcast-mode" title="Ouvir toda a aula em sequência">
+                🎧 Modo Áudio-Aula
+              </button>
+              <button type="button" class="btn-ghost-sm" id="btn-prev-lesson">← Anterior</button>
+              <button type="button" class="btn-ghost-sm" id="btn-next-lesson">Próxima →</button>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- VISÃO 2: TUTOR DE IA -->
-      <section id="view-tutor" class="view-section hidden">
-        <div class="section-header">
-          <div>
-            <h2>Tutor de Inglês com IA</h2>
-            <p class="muted">Tire dúvidas de gramática, vocabulário ou pratique conversação em tempo real.</p>
-          </div>
-        </div>
-
-        <div class="chat-box">
-          <div id="chat-messages" class="chat-messages">
-            <div class="msg bot">
-              Hello! Sou o seu tutor do FalaFácil Studio. Como posso ajudar no seu inglês hoje?
+          <div class="lesson-title-row">
+            <div class="lesson-emoji-box" id="lesson-emoji">👋</div>
+            <div>
+              <h1 id="lesson-title">Carregando aula...</h1>
+              <p class="lesson-subtitle" id="lesson-subtitle">Preparando explicações detalhadas, exemplos e áudios de estúdio.</p>
+            </div>
+            <div class="lesson-stars-display" id="lesson-stars-display" title="Estrelas conquistadas nesta aula">
+              ☆☆☆☆☆
             </div>
           </div>
-          <form id="chat-form" class="chat-form">
-            <input type="text" id="chat-input" placeholder="Escreva sua dúvida ou frase em inglês..." required />
-            <button type="submit" class="btn-primary">Enviar</button>
-          </form>
-        </div>
-      </section>
 
-      <!-- VISÃO 3: PAINEL DE ADMINISTRAÇÃO (EXCLUSIVO ADMIN) -->
-      <section id="view-admin" class="view-section hidden">
-        <div class="section-header">
-          <div>
-            <h2>Gestão de Alunos e Aprovações</h2>
-            <p class="muted">Aprove novos cadastros, bloqueie acessos ou matricule alunos diretamente.</p>
+          <!-- 6-STAGE PEDAGOGICAL STEPPER -->
+          <div class="stage-tabs" role="tablist" id="stage-tabs">
+            <button type="button" class="stage-tab active" data-stage="1" role="tab">
+              <span class="st-num">1</span>
+              <span class="st-label">Aula & Gramática</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="2" role="tab">
+              <span class="st-num">2</span>
+              <span class="st-label">Vocabulário</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="3" role="tab">
+              <span class="st-num">3</span>
+              <span class="st-label">Frases Comentadas</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="4" role="tab">
+              <span class="st-num">4</span>
+              <span class="st-label">Diálogo em Estúdio</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="5" role="tab">
+              <span class="st-num">5</span>
+              <span class="st-label">Oficina de Frases</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="6" role="tab">
+              <span class="st-num">6</span>
+              <span class="st-label">Avaliação Final</span>
+            </button>
           </div>
-          <button type="button" id="btn-refresh-users" class="btn-secondary">↻ Atualizar Lista</button>
-        </div>
+        </section>
 
-        <!-- Cadastrar Aluno Já Aprovado pelo Admin -->
-        <div class="admin-card">
-          <h3>+ Matricular Novo Aluno (Acesso Imediato)</h3>
+        <!-- STAGE BODY -->
+        <section class="stage-viewport" id="stage-viewport">
+          <div class="card">Carregando conteúdo da aula...</div>
+        </section>
+
+        <!-- BOTTOM STAGE NAVIGATION -->
+        <footer class="stage-footer-nav" id="stage-footer-nav">
+          <button type="button" class="btn-secondary" id="btn-stage-prev">← Etapa Anterior</button>
+          <div class="stage-indicator" id="stage-indicator">Etapa 1 de 6</div>
+          <button type="button" class="btn-primary" id="btn-stage-next">Continuar para Etapa 2 →</button>
+        </footer>
+      </main>
+    </div>
+
+    <!-- RIGHT DRAWER: AI TUTOR -->
+    <aside class="tutor-drawer hidden" id="tutor-drawer" aria-label="Tutor de Inglês">
+      <div class="tutor-header">
+        <div>
+          <strong>🤖 Professor FalaFácil</strong>
+          <div class="muted-xs">Tire dúvidas sobre a aula atual</div>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-tutor">✕</button>
+      </div>
+      <div class="tutor-quick-prompts" id="tutor-quick-prompts"></div>
+      <div class="tutor-messages" id="tutor-messages">
+        <div class="msg-bot">
+          Olá! Estou acompanhando esta aula com você. Pergunte sobre pronúncia, gramática, diferenças culturais ou peça mais exemplos das expressões desta lição!
+        </div>
+      </div>
+      <form class="tutor-form" id="tutor-form">
+        <input type="text" id="tutor-input" placeholder="Ex: Quando uso 'would like' vs 'want'?" required />
+        <button type="submit" class="btn-primary-sm">Enviar</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- MODAL: PAINEL ADMIN (APROVAR / BLOQUEAR / MATRICULAR ALUNOS) -->
+  <div class="modal-overlay hidden" id="modal-admin">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2>🛡️ Painel de Administração — Gestão de Alunos</h2>
+          <p class="muted-sm">Aprove solicitações pendentes, bloqueie acessos ou matricule novos alunos diretamente.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-admin">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="callout" style="margin-bottom:16px;">
+          <div class="callout-title">+ Matricular Novo Aluno (Acesso Imediato)</div>
           <form id="admin-create-student-form" class="admin-inline-form">
             <input type="text" id="admin-new-name" placeholder="Nome do aluno" required />
             <input type="email" id="admin-new-email" placeholder="E-mail do aluno" required />
             <input type="password" id="admin-new-pass" placeholder="Senha inicial (mín. 6)" minlength="6" required />
-            <button type="submit" id="btn-admin-create" class="btn-primary">Cadastrar e Aprovar</button>
+            <button type="submit" id="btn-admin-create" class="btn-primary-sm">Cadastrar e Aprovar</button>
           </form>
-          <div id="admin-action-feedback" class="admin-feedback hidden"></div>
+          <div id="admin-action-feedback" class="muted-xs" style="margin-top:8px; font-weight:700;"></div>
         </div>
 
-        <!-- Filtros da Lista -->
-        <div class="filter-bar">
-          <button type="button" class="filter-btn active" data-filter="all">Todos</button>
-          <button type="button" class="filter-btn" data-filter="pending">Pendentes de Aprovação</button>
-          <button type="button" class="filter-btn" data-filter="approved">Aprovados</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div class="admin-filter-bar">
+            <button type="button" class="btn-ghost-sm admin-filter active" data-admin-filter="all">Todos</button>
+            <button type="button" class="btn-ghost-sm admin-filter" data-admin-filter="pending">⏳ Pendentes</button>
+            <button type="button" class="btn-ghost-sm admin-filter" data-admin-filter="approved">✅ Aprovados</button>
+          </div>
+          <button type="button" class="btn-ghost-sm" id="btn-refresh-users">↻ Atualizar Lista</button>
         </div>
 
-        <!-- Tabela de Alunos -->
-        <div class="table-wrapper">
-          <table class="users-table">
+        <div style="overflow-x:auto;">
+          <table class="data-table">
             <thead>
               <tr>
                 <th>Nome</th>
                 <th>E-mail</th>
                 <th>Perfil</th>
                 <th>Status</th>
-                <th>Ações</th>
+                <th>Ação</th>
               </tr>
             </thead>
             <tbody id="admin-users-tbody">
-              <tr><td colspan="5" class="muted center">Carregando alunos...</td></tr>
+              <tr><td colspan="5">Carregando alunos...</td></tr>
             </tbody>
           </table>
         </div>
-      </section>
-    </main>
+      </div>
+    </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- MODAL: LIBRARY & APPENDICES (A-I) -->
+  <div class="modal-overlay hidden" id="modal-guides">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2>📚 Biblioteca de Consulta Rápida (Apêndices A–I)</h2>
+          <p class="muted-sm">Guias de pronúncia, falsos cognatos, verbos irregulares, números, horas e inglês US vs. UK.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-guides">✕</button>
+      </div>
+      <div class="modal-body guides-layout">
+        <div class="guides-sidebar" id="guides-list"></div>
+        <div class="guides-content" id="guides-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REVISION NOTEBOOK (FAVORITES) -->
+  <div class="modal-overlay hidden" id="modal-notebook">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>🔖 Meu Caderno de Revisão</h2>
+          <p class="muted-sm">Frases salvas nas aulas para praticar com áudio.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-notebook">✕</button>
+      </div>
+      <div class="modal-body" id="notebook-body"></div>
+    </div>
+  </div>
+
+  <script src="./guides-data.js"></script>
+  <script src="./pedagogy-engine.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
