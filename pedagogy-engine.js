@@ -267,12 +267,12 @@ window.PedagogyEngine = (function () {
 
     const guide = window.PRONUNCIATION_GUIDE || [];
     const matched = guide.filter(item => {
-      const escaped = item.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp('\\b' + escaped + '\\b', 'i').test(textBlob);
+      const escaped = item.word.replace(/[.*+?^${}()|[\]\]/g, '\$&');
+      return new RegExp('\b' + escaped + '\b', 'i').test(textBlob);
     });
 
     const falseFriends = (window.FALSE_FRIENDS || []).filter(ff => {
-      return new RegExp('\\b' + ff.word + '\\b', 'i').test(textBlob);
+      return new RegExp('\b' + ff.word + '\b', 'i').test(textBlob);
     });
 
     return { matched, falseFriends };
@@ -283,17 +283,17 @@ window.PedagogyEngine = (function () {
     const notes = [];
     if (phrase.tip) notes.push(`💡 <strong>Dica do Professor:</strong> ${phrase.tip}`);
 
-    if (/'s\b/.test(en)) {
+    if (/'s/.test(en)) {
       notes.push("🔤 <strong>Contração ('s):</strong> Na fala natural, nativos contraem 'is' ou 'has' para manter o ritmo fluido da frase.");
-    } else if (/n't\b/.test(en)) {
+    } else if (/n't/.test(en)) {
       notes.push("🚫 <strong>Negação contraída (n't):</strong> Formas como <em>don't, didn't, can't, wouldn't</em> são o padrão na conversação.");
-    } else if (/'d\b/.test(en)) {
+    } else if (/'d/.test(en)) {
       notes.push("✨ <strong>Contração ('d):</strong> Equivale a <em>would</em> (como em <em>I'd like</em> = eu gostaria) ou <em>had</em>.");
-    } else if (/'ll\b/.test(en)) {
+    } else if (/'ll/.test(en)) {
       notes.push("⚡ <strong>Futuro imediato ('ll):</strong> Contração de <em>will</em> — usada para decisões tomadas na hora da fala (ex.: <em>I'll have...</em>).");
     }
 
-    if (/\b(in|on|at)\b/i.test(en)) {
+    if (/(in|on|at)/i.test(en)) {
       notes.push("📍 <strong>Preposição em foco:</strong> Observe como <em>in</em> (dentro/cidades/meses), <em>on</em> (superfícies/dias/transporte) e <em>at</em> (pontos específicos/horas) ancoram o contexto.");
     }
 

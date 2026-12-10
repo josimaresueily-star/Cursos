@@ -352,7 +352,7 @@ window.GUIDES_META = [
           ["32°F = 0°C (congelando)", "1 milha (mile) ≈ 1,6 km", "PP = XS • P = S"],
           ["68°F = 20°C (agradável)", "1 pé (foot) ≈ 30 cm", "M = M • G = L"],
           ["86°F = 30°C (calor)", "1 libra (lb) ≈ 0,45 kg", "GG = XL"],
-          ["100°F = 37,8°C (febre!)", "1 galão (gal) ≈ 3,8 litros", "Calçado: BR 40 ≈ US 8.5M / 9F"]
+          ["100°F = 37,8°C (febre!)", "1 galão (gal) ≈ 3,8 litros", "Calçado: BR 40 ≈ US 8.5 (M) / 10 (F)"]
         ]
       }
     ]

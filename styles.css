@@ -1,4 +1,4 @@
-/* FalaFácil Academy v3.0 — Estilos Completos */
+/* FalaFácil Academy v3.1 — Estilos Completos */
 :root {
   --bg-app: #f4f6fb;
   --bg-card: #ffffff;
@@ -1032,7 +1032,8 @@ button, input, select {
   margin-bottom: 4px;
 }
 
-.balloon-input-group input {
+.balloon-input-group input,
+.writing-field {
   width: 100%;
   padding: 9px 12px;
   border-radius: 10px;
@@ -1041,7 +1042,14 @@ button, input, select {
   font-size: 13.5px;
 }
 
-.balloon-input-group input:focus {
+.writing-field {
+  width: auto;
+  min-width: 210px;
+  font-size: 14px;
+}
+
+.balloon-input-group input:focus,
+.writing-field:focus {
   border-color: var(--primary);
   outline: none;
 }
@@ -1251,6 +1259,11 @@ button, input, select {
 
 .btn-primary:hover {
   background: var(--primary-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .btn-primary-sm {
@@ -1611,6 +1624,12 @@ button, input, select {
   transform-style: preserve-3d;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
+}
+
+.fc-card:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
 }
 
 .fc-card.is-flipped {
