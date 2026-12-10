@@ -1,3 +1,4 @@
+/* FalaFácil Academy v3.0 — Estilos Completos */
 :root {
   --bg-app: #f4f6fb;
   --bg-card: #ffffff;
@@ -431,9 +432,14 @@ button, input, select {
   font-weight: 600;
 }
 
+.lesson-nav-item.locked {
+  opacity: 0.52;
+}
+
 .lesson-nav-status {
   font-size: 11px;
   margin-left: auto;
+  white-space: nowrap;
 }
 
 .sidebar-footer {
@@ -615,6 +621,11 @@ button, input, select {
   color: var(--primary);
 }
 
+.btn-ghost-sm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .lesson-title-row {
   display: flex;
   align-items: center;
@@ -666,11 +677,11 @@ button, input, select {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 12px 13px;
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   border-bottom: 3px solid transparent;
   cursor: pointer;
@@ -691,7 +702,7 @@ button, input, select {
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -745,6 +756,11 @@ button, input, select {
 .callout.success {
   border-left-color: var(--success);
   background: var(--success-soft);
+}
+
+.callout.danger {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .callout-title {
@@ -860,6 +876,29 @@ button, input, select {
   flex-wrap: wrap;
 }
 
+.rhythm-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.rhythm-step {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.rhythm-step.done {
+  background: var(--success-soft);
+  border-color: #6ee7b7;
+  color: #047857;
+}
+
 .btn-audio {
   padding: 6px 11px;
   border-radius: 8px;
@@ -869,6 +908,10 @@ button, input, select {
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.btn-audio:hover {
+  filter: brightness(0.96);
 }
 
 .btn-audio.slow {
@@ -917,7 +960,93 @@ button, input, select {
   background: #f1f5f9;
 }
 
-/* STUDIO DIALOGUE */
+/* ILUSTRAÇÃO DA CENA & DESAFIO VISUAL (ESTILO APOSTILA) */
+.scene-visual-panel {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  border: 1.5px solid #bfdbfe;
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.scene-image-frame {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
+  box-shadow: var(--shadow-sm);
+}
+
+.scene-image-frame img {
+  width: 100%;
+  max-height: 290px;
+  object-fit: cover;
+  display: block;
+}
+
+.scene-fallback-banner {
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #f8fafc;
+}
+
+.scene-caption-bar {
+  padding: 8px 12px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.scene-challenge-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scene-challenge-box h3 {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.balloon-input-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.balloon-input-group input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  font-size: 13.5px;
+}
+
+.balloon-input-group input:focus {
+  border-color: var(--primary);
+  outline: none;
+}
+
+/* STUDIO DIALOGUE (DUPLA: NPC + VOCÊ) */
 .dialogue-toolbar {
   display: flex;
   align-items: center;
@@ -932,32 +1061,34 @@ button, input, select {
 .dialogue-bubbles {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .turn-card {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 16px 18px;
+  padding: 15px 18px;
   background: var(--bg-subtle);
+  transition: box-shadow 0.2s, border-color 0.2s;
 }
 
 .turn-card.speaking {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
   background: #fff;
 }
 
 .turn-card.user-turn {
   background: #f0f9ff;
   border-color: #bae6fd;
+  margin-left: 22px;
 }
 
 .turn-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .speaker-tag {
@@ -965,6 +1096,10 @@ button, input, select {
   font-weight: 800;
   text-transform: uppercase;
   color: var(--primary);
+}
+
+.turn-card.user-turn .speaker-tag {
+  color: #0369a1;
 }
 
 .turn-en {
@@ -994,11 +1129,18 @@ button, input, select {
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
+  transition: 0.15s;
 }
 
 .option-btn:hover {
   border-color: var(--primary);
   background: var(--primary-soft);
+}
+
+.option-btn.selected-neutral {
+  border-color: var(--primary);
+  background: #dbeafe;
+  color: #1e3a8a;
 }
 
 .option-btn.correct {
@@ -1064,6 +1206,37 @@ button, input, select {
   gap: 8px;
 }
 
+/* PROVA FINAL (ETAPA 7) */
+.exam-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-sidebar);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 800;
+  margin: 18px 0 12px;
+}
+
+.exam-score-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  margin-top: 18px;
+  border: 2px solid var(--border);
+}
+
+.exam-score-card.passed {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.exam-score-card.failed {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
 /* BUTTONS */
 .btn-primary {
   padding: 11px 20px;
@@ -1074,6 +1247,10 @@ button, input, select {
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
 }
 
 .btn-primary-sm {
@@ -1096,6 +1273,11 @@ button, input, select {
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .icon-btn {
@@ -1376,13 +1558,13 @@ button, input, select {
     width: 100%;
     max-width: 360px;
   }
-  .guides-layout, .admin-inline-form {
+  .guides-layout, .admin-inline-form, .scene-visual-panel {
     grid-template-columns: 1fr;
   }
 }
 
 /* =====================================================================
-   FLASHCARDS DA CENA (ETAPA 1)
+   FLASHCARDS FRENTE & VERSO + EXPLICAÇÃO FORA DO CARTÃO
 ===================================================================== */
 .fc-filter-group {
   display: flex;
@@ -1418,13 +1600,14 @@ button, input, select {
 
 .fc-stage {
   perspective: 1200px;
-  margin: 12px 0 18px;
+  max-width: 560px;
+  margin: 14px auto 18px;
 }
 
 .fc-card {
   position: relative;
   width: 100%;
-  min-height: 410px;
+  height: 255px;
   transform-style: preserve-3d;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
@@ -1440,19 +1623,19 @@ button, input, select {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   border-radius: var(--radius-lg);
-  padding: 22px 24px;
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1.5px solid var(--border);
+  align-items: center;
+  text-align: center;
+  border: 2px solid var(--border);
   box-shadow: var(--shadow-md);
 }
 
 .fc-front {
-  background: linear-gradient(145deg, #ffffff 0%, #f0f7ff 100%);
-  border-color: #bfdbfe;
-  align-items: center;
-  text-align: center;
+  background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
+  border-color: #93c5fd;
 }
 
 .fc-card.is-mastered .fc-front {
@@ -1460,48 +1643,10 @@ button, input, select {
   background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
 }
 
-/* Estilos para Ilustrações em Quadrinhos nos Flashcards */
-.fc-illustration-box {
-  width: 150px;
-  height: 210px;
-  max-width: 100%;
-  margin: 10px auto;
-  border-radius: var(--radius-md);
-  border: 1.5px solid #cbd5e1;
-  background: #f8fafc;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
-}
-
-.fc-comic-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #f8fafc;
-  transition: transform 0.2s ease;
-}
-
-.fc-card:hover .fc-comic-img {
-  transform: scale(1.03);
-}
-
-.fc-fallback-emoji {
-  font-size: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #f0f7ff, #e0f2fe);
-  color: var(--primary);
-}
-
 .fc-back {
-  background: #ffffff;
-  border-color: var(--primary);
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+  border-color: #38bdf8;
+  color: #f8fafc;
   transform: rotateY(180deg);
 }
 
@@ -1513,9 +1658,18 @@ button, input, select {
   gap: 8px;
 }
 
+.fc-card-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .fc-tag {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
+  letter-spacing: 0.04em;
   padding: 4px 10px;
   border-radius: 99px;
   background: var(--primary-soft);
@@ -1528,15 +1682,20 @@ button, input, select {
 }
 
 .fc-tag.back {
-  background: var(--bg-sidebar);
-  color: #fff;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
 }
 
 .fc-status-pill {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   padding: 3px 9px;
   border-radius: 99px;
+}
+
+.fc-status-pill.neutral {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-muted);
 }
 
 .fc-status-pill.ok {
@@ -1551,25 +1710,31 @@ button, input, select {
 
 .fc-word-main {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 38px;
+  font-size: 36px;
   font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.02em;
-  margin: 12px 0 4px;
 }
 
-.fc-phonetic {
-  font-size: 13.5px;
-  color: var(--purple);
-  background: var(--purple-soft);
-  padding: 4px 12px;
-  border-radius: 99px;
+.fc-meaning-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.fc-meaning {
+  font-size: 24px;
+  font-weight: 800;
+  color: #facc15;
+  line-height: 1.3;
 }
 
 .fc-audio-row {
   display: flex;
   gap: 8px;
-  margin: 10px 0;
+  margin-top: 4px;
 }
 
 .fc-flip-hint {
@@ -1577,29 +1742,39 @@ button, input, select {
   color: var(--text-muted);
 }
 
-.fc-meaning {
-  font-size: 23px;
-  font-weight: 800;
-  color: var(--primary);
-  margin: 8px 0;
+.fc-back .fc-flip-hint {
+  color: #94a3b8;
 }
 
-.fc-context-box {
+/* EXPLICAÇÃO FORA DO CARTÃO */
+.fc-outside-explanation {
+  max-width: 680px;
+  margin: 0 auto 18px;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 12px 14px;
+  padding: 16px 18px;
 }
 
-.fc-context-header {
+.fc-outside-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 10px;
+}
+
+.fc-outside-speaker {
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--text-muted);
-  margin-bottom: 6px;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 2px;
 }
 
 .fc-context-en {
@@ -1621,22 +1796,34 @@ button, input, select {
   margin-top: 3px;
 }
 
-.fc-extra-tip {
-  font-size: 12.5px;
-  color: #047857;
-  background: var(--success-soft);
-  padding: 7px 11px;
-  border-radius: 8px;
-  margin-top: 8px;
+.fc-outside-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
 }
 
-.fc-extra-warn {
-  font-size: 12.5px;
-  color: #b45309;
-  background: var(--warning-soft);
+.fc-note-item {
+  font-size: 13px;
   padding: 7px 11px;
   border-radius: 8px;
-  margin-top: 8px;
+}
+
+.fc-note-item.pron {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.fc-note-item.tip {
+  background: var(--success-soft);
+  color: #047857;
+}
+
+.fc-note-item.warn {
+  background: var(--warning-soft);
+  color: #b45309;
 }
 
 .fc-controls {
@@ -1645,6 +1832,8 @@ button, input, select {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
+  max-width: 680px;
+  margin: 0 auto;
 }
 
 .fc-controls-center {
@@ -1679,46 +1868,17 @@ button, input, select {
   cursor: pointer;
 }
 
-.fc-word-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.fc-pill {
-  padding: 6px 11px;
-  border-radius: 99px;
-  border: 1px solid var(--border);
-  background: var(--bg-subtle);
-  color: var(--text-main);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.fc-pill.mastered {
-  background: var(--success-soft);
-  border-color: #6ee7b7;
-  color: #047857;
-}
-
-.fc-pill.again {
-  background: var(--warning-soft);
-  border-color: #fcd34d;
-  color: #b45309;
-}
-
-.fc-pill.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
 @media (max-width: 640px) {
   .fc-word-main {
-    font-size: 30px;
+    font-size: 28px;
+  }
+  .fc-meaning {
+    font-size: 20px;
   }
   .fc-card {
-    min-height: 410px;
+    height: 245px;
+  }
+  .turn-card.user-turn {
+    margin-left: 10px;
   }
 }
