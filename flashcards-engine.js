@@ -1,17 +1,17 @@
-// FalaFácil Academy v4.2 — Motor de Flashcards Estilo Carta de Baralho com suporte a PNG (assets/images/flashcards)
+// FalaFácil Academy v4.3 — Motor de Flashcards Estilo Carta de Baralho com suporte a PNG (assets/images/flashcards)
 window.FlashcardsEngine = (function () {
   const IMAGE_BASE_PATH = 'assets/images/flashcards';
 
-  // Nomes de ficheiros da Cena 1 conforme organização no repositório
+  // Nomes de ficheiros de apoio para a Cena 1
   const SCENE_1_FILE_HINTS = {
-    0: ['01_name.png', 'name.png'],
-    1: ['02_meet.png', 'meet.png'],
-    2: ['03_pleasure.png', 'pleasure.png'],
-    3: ['04_live.png', 'live.png'],
-    4: ['05_work.png', 'work.png'],
-    5: ['06_technology.png', 'technology.png'],
-    6: ['07_learning.png', 'learning.png'],
-    7: ['08_living.png', 'living.png']
+    0: ['name.png', '01_name.png'],
+    1: ['meet.png', '02_meet.png'],
+    2: ['pleasure.png', '03_pleasure.png'],
+    3: ['live.png', '04_live.png'],
+    4: ['work.png', '05_work.png'],
+    5: ['technology.png', '06_technology.png'],
+    6: ['learning.png', '07_learning.png'],
+    7: ['living.png', '08_living.png']
   };
 
   // Vocabulário curado exclusivo das 65 cenas (Módulos 1, 2 e 3)
@@ -1224,7 +1224,12 @@ window.FlashcardsEngine = (function () {
   function getImageCandidates(lessonId, card, cardIndex) {
     const cleanBase = IMAGE_BASE_PATH.replace(/\/+$/, '');
     const slug = slugifyWord(card.word);
+    const firstWordSlug = slugifyWord(String(card.word || '').split(/\s+/)[0]);
     const candidates = [];
+
+    if (slug) {
+      candidates.push(`${cleanBase}/${slug}.png`);
+    }
 
     if (Number(lessonId) === 1 && SCENE_1_FILE_HINTS[cardIndex]) {
       SCENE_1_FILE_HINTS[cardIndex].forEach((fileName) => {
@@ -1232,8 +1237,11 @@ window.FlashcardsEngine = (function () {
       });
     }
 
+    if (firstWordSlug && firstWordSlug !== slug) {
+      candidates.push(`${cleanBase}/${firstWordSlug}.png`);
+    }
+
     if (slug) {
-      candidates.push(`${cleanBase}/${slug}.png`);
       const numPrefix = String(cardIndex + 1).padStart(2, '0');
       candidates.push(`${cleanBase}/${numPrefix}_${slug}.png`);
     }
