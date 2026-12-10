@@ -1,7 +1,7 @@
-// FalaFácil Academy v4.4 — Motor de Flashcards Estilo Carta de Baralho com suporte a PNG e cache-busting
+// FalaFácil Academy v4.5 — Motor de Flashcards Estilo Carta de Baralho com PNG centralizado e texto sobreposto
 window.FlashcardsEngine = (function () {
   const IMAGE_BASE_PATH = '/assets/images/flashcards';
-  const ASSET_VERSION = '20261210';
+  const ASSET_VERSION = '20261210_2';
 
   // Nomes de ficheiros de apoio para a Cena 1
   const SCENE_1_FILE_HINTS = {
@@ -1511,7 +1511,7 @@ window.FlashcardsEngine = (function () {
     const fallbackAttr = escapeHtml(JSON.stringify(candidates.slice(1)));
 
     return `
-      <div class="fc-card-artwork-wrap">
+      <div class="fc-card-artwork-wrap" style="position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none;">
         <img
           id="fc-card-img"
           src="${escapeHtml(primarySrc)}"
@@ -1519,11 +1519,12 @@ window.FlashcardsEngine = (function () {
           alt="${escapeHtml(card.word)}"
           class="fc-card-artwork"
           loading="eager"
+          style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center 20%;border-radius:0;display:block;"
         />
         <div class="fc-card-emblem fc-img-fallback" id="fc-img-fallback" style="display:none;">
           <div class="fc-suit-center">${card.isKeyword ? '⭐' : '🃏'}</div>
         </div>
-        ${statusBadge ? `<div class="fc-artwork-status">${statusBadge}</div>` : ''}
+        ${statusBadge ? `<div class="fc-artwork-status" style="position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:4;">${statusBadge}</div>` : ''}
       </div>
     `;
   }
@@ -1639,16 +1640,17 @@ window.FlashcardsEngine = (function () {
             ` : ''}
           </aside>
 
-          <div class="fc-card-stage">
+          <div class="fc-card-stage" style="min-height:410px;">
             <div
               class="fc-playing-card ${deckState.flipped ? 'is-flipped' : ''} ${isMastered ? 'is-mastered' : ''}"
               id="fc-flip-card"
               tabindex="0"
               role="button"
               aria-label="Carta de flashcard. Clique para virar automaticamente."
+              style="width:280px;height:390px;"
             >
-              <div class="fc-face fc-front">
-                <div class="fc-card-top-row">
+              <div class="fc-face fc-front" style="position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column;justify-content:space-between;">
+                <div class="fc-card-top-row" style="position:relative;z-index:4;padding:12px 12px 0;">
                   <div class="fc-corner-pip">
                     <span>EN</span>
                     <span class="pip-suit">${card.isKeyword ? '★' : '♠'}</span>
@@ -1661,9 +1663,9 @@ window.FlashcardsEngine = (function () {
 
                 ${renderFrontVisual(lesson.id, card, deckState.currentIndex, isMastered, isReview)}
 
-                <div class="fc-front-bottom">
-                  <div class="fc-word-bottom">${escapeHtml(card.word)}</div>
-                  <div class="fc-tap-hint">Toque na carta para virar</div>
+                <div class="fc-front-bottom" style="position:relative;z-index:4;margin-top:auto;width:100%;padding:24px 12px 14px;text-align:center;background:linear-gradient(to top,rgba(255,255,255,0.97) 58%,rgba(255,255,255,0.78) 82%,rgba(255,255,255,0) 100%);">
+                  <div class="fc-word-bottom" style="font-size:1.55rem;font-weight:800;color:#0f172a;line-height:1.15;">${escapeHtml(card.word)}</div>
+                  <div class="fc-tap-hint" style="font-size:0.75rem;color:#475569;margin-top:3px;">Toque na carta para virar</div>
                 </div>
               </div>
 
