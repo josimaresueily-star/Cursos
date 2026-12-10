@@ -11,94 +11,437 @@
   <link rel="stylesheet" href="./styles.css?v=4.0" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
+<body>
+  <!-- =====================================================================
+       TELA 1: PORTAL DE ACESSO (ENTRAR / SOLICITAR CADASTRO COM APROVAÇÃO)
+       ====================================================================== -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="badge-pro">⚡ PLATAFORMA WEB PRO • 65 AULAS</div>
+      <h1 class="brand-title-auth">FalaFácil <span>Academy</span></h1>
+      <p id="auth-subtitle" class="auth-subtitle">
+        Acesso exclusivo para alunos matriculados. Entre com seu e-mail e senha.
+      </p>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active">Entrar</button>
+        <button type="button" id="tab-register" class="auth-tab">Solicitar Cadastro</button>
+      </div>
+
+      <!-- Formulário de Login -->
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" placeholder="aluno@exemplo.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Senha</label>
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <button type="submit" id="btn-login" class="btn-gold">Entrar na Plataforma</button>
+      </form>
+
+      <!-- Formulário de Solicitação de Cadastro -->
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reg-name">Nome completo</label>
+          <input type="text" id="reg-name" placeholder="Seu nome completo" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">E-mail</label>
+          <input type="email" id="reg-email" placeholder="seuemail@exemplo.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Criar senha (mín. 6 caracteres)</label>
+          <input type="password" id="reg-password" placeholder="••••••••" minlength="6" required autocomplete="new-password" />
+        </div>
+        <button type="submit" id="btn-register" class="btn-gold">Enviar Solicitação de Acesso</button>
+      </form>
+
+      <div id="auth-feedback" class="auth-feedback hidden"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       TELA 2: AMBIENTE DE ESTUDO (65 AULAS + METODOLOGIA APOSTILA + PROVA 80%)
+       ====================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- SIDEBAR CURRICULUM -->
+    <aside class="sidebar" id="sidebar" aria-label="Grade do Curso">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">FF</div>
+          <div>
+            <div class="brand-title">FalaFácil Academy</div>
+            <div class="brand-sub">Curso Completo • 65 Aulas</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn mobile-only" id="btn-close-sidebar" aria-label="Fechar menu">✕</button>
+      </div>
+
+      <!-- Overall Progress Card -->
+      <div class="sidebar-progress-box">
+        <div class="progress-row">
+          <span>Progresso do Curso</span>
+          <strong id="sidebar-pct">0%</strong>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="sidebar-progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="sidebar-stats-mini">
+          <span title="Total de estrelas">⭐ <strong id="stat-stars">0</strong></span>
+          <span title="Ofensiva diária">🔥 <strong id="stat-streak">1</strong>d</span>
+          <span title="Fases aprovadas (≥80%)">🎓 <strong id="stat-lessons">0</strong>/65</span>
+        </div>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="sidebar-search">
+        <input type="search" id="course-search" placeholder="🔍 Buscar aula, tema ou expressão..." autocomplete="off" />
+        <div class="filter-pills">
+          <button type="button" class="pill active" data-filter="all">Todas</button>
+          <button type="button" class="pill" data-filter="inprogress">Liberadas</button>
+          <button type="button" class="pill" data-filter="done">Aprovadas</button>
+        </div>
+      </div>
+
+      <!-- Modules & Levels Accordion -->
+      <nav class="curriculum-nav" id="curriculum-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn-sidebar-tool" id="btn-open-guides">📚 Biblioteca & Apêndices (A–I)</button>
+        <button type="button" class="btn-sidebar-tool" id="btn-open-notebook">🔖 Meu Caderno de Revisão (<span id="fav-count">0</span>)</button>
+      </div>
+    </aside>
+
+    <!-- OVERLAY FOR MOBILE SIDEBAR -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-area">
+      <!-- TOP NAVBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="btn-open-sidebar" aria-label="Abrir grade">☰</button>
+          <div class="breadcrumb" id="topbar-breadcrumb">
+            <span class="crumb-mod">Módulo Iniciante</span>
+            <span class="crumb-sep">›</span>
+            <span class="crumb-lvl">Nível 1</span>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="control-group" title="Configurações de Áudio e Voz">
+            <select id="select-accent" aria-label="Sotaque">
+              <option value="en-US">🇺🇸 Estúdio EUA</option>
+              <option value="en-GB">🇬🇧 Voz UK (TTS)</option>
+            </select>
+            <select id="select-voice-gender" aria-label="Voz do Aluno">
+              <option value="female">👩 Voz Feminina</option>
+              <option value="male">👨 Voz Masculina</option>
+            </select>
+            <select id="select-rate" aria-label="Velocidade da Fala">
+              <option value="0.75">🐢 0.75x</option>
+              <option value="0.95" selected>🎧 1.0x</option>
+              <option value="1.15">⚡ 1.15x</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-topbar-accent" id="btn-toggle-tutor" title="Abrir Tutor de Inglês">
+            🤖 Tutor IA
+          </button>
+
+          <span id="admin-mode-badge" class="admin-mode-badge hidden" title="Administrador tem acesso livre a todas as aulas">
+            🔓 Modo Admin
+          </span>
+
+          <button type="button" class="btn-topbar-admin hidden" id="btn-open-admin" title="Gerenciar Alunos e Aprovações">
+            🛡️ Painel Admin
+          </button>
+
+          <button type="button" class="btn-topbar-account" id="btn-logout" title="Encerrar sessão">
+            <span id="account-label">👤 Sair</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- BANNER DE AVISO DE AULA TRANCADA -->
+      <div id="lock-toast-banner" class="lock-toast-banner hidden" role="alert"></div>
+
+      <!-- COURSE CONTENT CONTAINER -->
+      <main class="course-container" id="course-container">
+        <!-- Hero Banner of Active Lesson -->
+        <section class="lesson-hero" id="lesson-hero">
+          <div class="lesson-hero-top">
+            <span class="lesson-badge" id="lesson-badge">MÓDULO 1 • NÍVEL 1 • AULA 01</span>
+            <div class="lesson-hero-actions">
+              <button type="button" class="btn-ghost-sm" id="btn-podcast-mode" title="Ouvir toda a aula em sequência">
+                🎧 Modo Áudio-Aula
+              </button>
+              <button type="button" class="btn-ghost-sm" id="btn-prev-lesson">← Anterior</button>
+              <button type="button" class="btn-ghost-sm" id="btn-next-lesson">Próxima →</button>
+            </div>
+          </div>
+
+          <div class="lesson-title-row">
+            <div class="lesson-emoji-box" id="lesson-emoji">👋</div>
+            <div>
+              <h1 id="lesson-title">Carregando aula...</h1>
+              <p class="lesson-subtitle" id="lesson-subtitle">Preparando flashcards frente e verso, cena ilustrada e áudios de estúdio.</p>
+            </div>
+            <div class="lesson-stars-display" id="lesson-stars-display" title="Estrelas conquistadas nesta aula">
+              ☆☆☆☆☆
+            </div>
+          </div>
+
+          <!-- 7-STAGE PEDAGOGICAL STEPPER (DINÂMICA DA APOSTILA FALAFÁCIL) -->
+          <div class="stage-tabs" role="tablist" id="stage-tabs">
+            <button type="button" class="stage-tab active" data-stage="1" role="tab">
+              <span class="st-num">1</span>
+              <span class="st-label">Flashcards</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="2" role="tab">
+              <span class="st-num">2</span>
+              <span class="st-label">Descubra & Gramática</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="3" role="tab">
+              <span class="st-num">3</span>
+              <span class="st-label">Repita (3 Ritmos)</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="4" role="tab">
+              <span class="st-num">4</span>
+              <span class="st-label">Palavras Parecidas</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="5" role="tab">
+              <span class="st-num">5</span>
+              <span class="st-label">Cena & Diálogo</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="6" role="tab">
+              <span class="st-num">6</span>
+              <span class="st-label">Escreva & Monte</span>
+            </button>
+            <button type="button" class="stage-tab" data-stage="7" role="tab">
+              <span class="st-num">7</span>
+              <span class="st-label">Prova Final (80%)</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- STAGE BODY -->
+        <section class="stage-viewport" id="stage-viewport">
+          <div class="card">Carregando conteúdo da aula...</div>
+        </section>
+
+        <!-- BOTTOM STAGE NAVIGATION -->
+        <footer class="stage-footer-nav" id="stage-footer-nav">
+          <button type="button" class="btn-secondary" id="btn-stage-prev">← Etapa Anterior</button>
+          <div class="stage-indicator" id="stage-indicator">Etapa 1 de 7</div>
+          <button type="button" class="btn-primary" id="btn-stage-next">Continuar para Etapa 2 →</button>
+        </footer>
+      </main>
+    </div>
+
+    <!-- RIGHT DRAWER: AI TUTOR -->
+    <aside class="tutor-drawer hidden" id="tutor-drawer" aria-label="Tutor de Inglês">
+      <div class="tutor-header">
+        <div>
+          <strong>🤖 Professor FalaFácil</strong>
+          <div class="muted-xs">Tire dúvidas sobre a aula atual</div>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-tutor">✕</button>
+      </div>
+      <div class="tutor-quick-prompts" id="tutor-quick-prompts"></div>
+      <div class="tutor-messages" id="tutor-messages">
+        <div class="msg-bot">
+          Olá! Estou acompanhando esta aula com você. Pergunte sobre pronúncia, gramática, diferenças culturais ou peça mais exemplos das expressões desta lição!
+        </div>
+      </div>
+      <form class="tutor-form" id="tutor-form">
+        <input type="text" id="tutor-input" placeholder="Ex: Quando uso 'would like' vs 'want'?" required />
+        <button type="submit" class="btn-primary-sm">Enviar</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- MODAL: PAINEL ADMIN (APROVAR / BLOQUEAR / MATRICULAR ALUNOS) -->
+  <div class="modal-overlay hidden" id="modal-admin">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2>🛡️ Painel de Administração — Gestão de Alunos</h2>
+          <p class="muted-sm">Aprove solicitações pendentes, bloqueie acessos ou matricule novos alunos diretamente.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-admin">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="callout" style="margin-bottom:16px;">
+          <div class="callout-title">+ Matricular Novo Aluno (Acesso Imediato)</div>
+          <form id="admin-create-student-form" class="admin-inline-form">
+            <input type="text" id="admin-new-name" placeholder="Nome do aluno" required />
+            <input type="email" id="admin-new-email" placeholder="E-mail do aluno" required />
+            <input type="password" id="admin-new-pass" placeholder="Senha inicial (mín. 6)" minlength="6" required />
+            <button type="submit" id="btn-admin-create" class="btn-primary-sm">Cadastrar e Aprovar</button>
+          </form>
+          <div id="admin-action-feedback" class="muted-xs" style="margin-top:8px; font-weight:700;"></div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div class="admin-filter-bar">
+            <button type="button" class="btn-ghost-sm admin-filter active" data-admin-filter="all">Todos</button>
+            <button type="button" class="btn-ghost-sm admin-filter" data-admin-filter="pending">⏳ Pendentes</button>
+            <button type="button" class="btn-ghost-sm admin-filter" data-admin-filter="approved">✅ Aprovados</button>
+          </div>
+          <button type="button" class="btn-ghost-sm" id="btn-refresh-users">↻ Atualizar Lista</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Perfil</th>
+                <th>Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody">
+              <tr><td colspan="5">Carregando alunos...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIBRARY & APPENDICES (A-I) -->
+  <div class="modal-overlay hidden" id="modal-guides">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2>📚 Biblioteca de Consulta Rápida (Apêndices A–I)</h2>
+          <p class="muted-sm">Guias de pronúncia, falsos cognatos, verbos irregulares, números, horas e inglês US vs. UK.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-guides">✕</button>
+      </div>
+      <div class="modal-body guides-layout">
+        <div class="guides-sidebar" id="guides-list"></div>
+        <div class="guides-content" id="guides-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REVISION NOTEBOOK (FAVORITES) -->
+  <div class="modal-overlay hidden" id="modal-notebook">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2>🔖 Meu Caderno de Revisão</h2>
+          <p class="muted-sm">Palavras e frases salvas nas aulas para praticar com áudio.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-notebook">✕</button>
+      </div>
+      <div class="modal-body" id="notebook-body"></div>
+    </div>
+  </div>
+
+  <script src="./guides-data.js?v=3.0"></script>
+  <script src="./pedagogy-engine.js?v=3.0"></script>
+  <script src="./flashcards-engine.js?v=4.6"></script>
+  <script src="./app.js?v=4.0"></script>
+
   <style id="fc-artwork-fix">
-  .fc-card-stage {
-    min-height: 410px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
+    .fc-card-stage {
+      min-height: 410px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
 
-  .fc-playing-card {
-    width: 280px !important;
-    height: 390px !important;
-    min-height: 390px !important;
-  }
+    .fc-playing-card {
+      width: 280px !important;
+      height: 390px !important;
+      min-height: 390px !important;
+    }
 
-  .fc-front,
-  .fc-back {
-    width: 100% !important;
-    height: 390px !important;
-    min-height: 390px !important;
-  }
+    .fc-front,
+    .fc-back {
+      width: 100% !important;
+      height: 390px !important;
+      min-height: 390px !important;
+    }
 
-  .fc-front {
-    position: relative !important;
-    overflow: hidden !important;
-    padding: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-  }
+    .fc-front {
+      position: relative !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+    }
 
-  .fc-front .fc-card-top-row {
-    position: relative !important;
-    z-index: 5 !important;
-    padding: 12px 12px 0 !important;
-  }
+    .fc-back {
+      padding: 14px !important;
+    }
 
-  .fc-card-artwork-wrap {
-    position: absolute !important;
-    top: 44px !important;
-    left: 10px !important;
-    right: 10px !important;
-    bottom: 34px !important;
-    z-index: 2 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    pointer-events: none !important;
-  }
+    .fc-front .fc-card-top-row {
+      position: relative !important;
+      z-index: 5 !important;
+      padding: 12px 12px 0 !important;
+    }
 
-  .fc-card-artwork {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 260px !important;
-    max-height: 260px !important;
-    object-fit: contain !important;
-    object-position: center center !important;
-    border-radius: 16px !important;
-    display: block !important;
-    margin: auto !important;
-  }
+    .fc-card-artwork-wrap {
+      position: absolute !important;
+      top: 44px !important;
+      left: 10px !important;
+      right: 10px !important;
+      bottom: 34px !important;
+      z-index: 2 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      pointer-events: none !important;
+    }
 
-  .fc-front .fc-front-bottom {
-    position: relative !important;
-    z-index: 5 !important;
-    margin-top: auto !important;
-    width: 100% !important;
-    padding: 22px 12px 14px !important;
-    text-align: center !important;
-    background: linear-gradient(
-      to top,
-      rgba(255, 255, 255, 0.98) 55%,
-      rgba(255, 255, 255, 0.82) 82%,
-      rgba(255, 255, 255, 0) 100%
-    ) !important;
-  }
+    .fc-card-artwork {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 260px !important;
+      max-height: 260px !important;
+      object-fit: contain !important;
+      object-position: center center !important;
+      border-radius: 16px !important;
+      display: block !important;
+      margin: auto !important;
+    }
 
-  .fc-front .fc-word-bottom {
-    font-size: 1.55rem !important;
-    font-weight: 800 !important;
-    color: #0f172a !important;
-    line-height: 1.15 !important;
-  }
+    .fc-front .fc-front-bottom {
+      position: relative !important;
+      z-index: 5 !important;
+      margin-top: auto !important;
+      width: 100% !important;
+      padding: 22px 12px 14px !important;
+      text-align: center !important;
+      background: linear-gradient(
+        to top,
+        rgba(255, 255, 255, 0.98) 55%,
+        rgba(255, 255, 255, 0.82) 82%,
+        rgba(255, 255, 255, 0) 100%
+      ) !important;
+    }
 
-  .fc-front .fc-tap-hint {
-    font-size: 0.75rem !important;
-    color: #475569 !important;
-    margin-top: 3px !important;
-  }
-</style>
+    .fc-front .fc-word-bottom {
+      font-size: 1.55rem !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      line-height: 1.15 !important;
+    }
+
+    .fc-front .fc-tap-hint {
+      font-size: 0.75rem !important;
+      color: #475569 !important;
+      margin-top: 3px !important;
+    }
+  </style>
 </body>
 </html>
