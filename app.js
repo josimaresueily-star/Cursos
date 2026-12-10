@@ -1,4 +1,4 @@
-// FalaFácil Academy v3.0 — Controlador Unificado (Flashcards Frente/Verso + Áudio Estúdio Corrigido + Dinâmica Apostila + Prova Final 80%)
+// FalaFácil Academy v4.0 — Controlador Unificado (Cartas de Baralho + Trava de Aulas + Prova Oral com Microfone)
 (function () {
   // =========================================================================
   // 1. CONFIGURAÇÃO SUPABASE (PROJETO ISOLADO: mrncuwphauwpwxbxxqga)
@@ -11,7 +11,7 @@
     auth: { persistSession: false, autoRefreshToken: false }
   });
 
-  const LOCAL_PROGRESS_PREFIX = 'falafacil_academy_v3_';
+  const LOCAL_PROGRESS_PREFIX = 'falafacil_academy_v4_';
 
   const DEFAULT_STATE = {
     streak: 1,
@@ -39,15 +39,17 @@
 
   // Estados pedagógicos por aula
   let hideRepeatPt = false;
-  let repeatProgress = {};      // { "lessonId-phraseIdx": { slow: bool, normal: bool, blind: bool } }
-  let similarSelections = {};   // { "lessonId-qIdx": optIdx }
+  let repeatProgress = {};
+  let similarSelections = {};
   let hideDialoguePt = false;
   let roleplayMode = false;
   let roleplayAnswers = {};
-  let balloonDrafts = {};       // { lessonId: { q: '', a: '' } }
+  let balloonDrafts = {};
   let builderProgress = {};
   let writingAnswers = {};
-  let finalExamCache = {};      // { lessonId: { fillQuestions, blockQuestions, listenQuestions, fillAnswers, blockState, listenAnswers, submitted, result } }
+  let finalExamCache = {};
+  let activeExamRecognition = null;
+  let recordingOralIdx = null;
 
   let currentAudio = null;
   let podcastAbort = false;
@@ -190,9 +192,11 @@
     authScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
 
-    const isAdmin = profile.role === 'admin';
+    const isAdmin = isAdminUser();
     const adminBtn = document.getElementById('btn-open-admin');
+    const adminBadge = document.getElementById('admin-mode-badge');
     if (adminBtn) adminBtn.classList.toggle('hidden', !isAdmin);
+    if (adminBadge) adminBadge.classList.toggle('hidden', !isAdmin);
 
     const accLabel = document.getElementById('account-label');
     if (accLabel) {
@@ -200,6 +204,7 @@
       accLabel.textContent = `👤 ${firstName} • Sair`;
     }
 
+    hideLockToast();
     updateTopAndSidebarStats();
     const firstOpenPending = allLessons.find(l => isLessonUnlocked(l.id) && !isLessonPassed(l.id));
     selectLesson(firstOpenPending ? firstOpenPending.id : 1, 1);
@@ -207,6 +212,7 @@
 
   document.getElementById('btn-logout').addEventListener('click', async () => {
     stopAudio();
+    stopExamRecognition();
     await sb.auth.signOut();
     currentUser = null;
     currentProfile = null;
@@ -216,28 +222,71 @@
   });
 
   // =========================================================================
-  // 3. PERSISTÊNCIA DO PROGRESSO & REGRA DE DESBLOQUEIO (≥ 80% NA PROVA FINAL)
+  // 3. PERSISTÊNCIA DO PROGRESSO & TRAVA DE AULAS (ALUNO SÓ ABRE APÓS PROVA ≥ 80%; ADMIN LIVRE)
   // =========================================================================
   function getLocalStorageKey() {
     return currentUser ? `${LOCAL_PROGRESS_PREFIX}${currentUser.id}` : `${LOCAL_PROGRESS_PREFIX}guest`;
   }
 
   function isAdminUser() {
-    return currentProfile && currentProfile.role === 'admin';
+    return Boolean(currentProfile && currentProfile.role === 'admin');
   }
 
   function isLessonPassed(lessonId) {
     const id = Number(lessonId);
     const examScore = Number((state.passedExams && state.passedExams[id]) || 0);
-    const stars = Number((state.completedLessons && state.completedLessons[id]) || 0);
-    return examScore >= 80 || stars >= 5;
+    return examScore >= 80;
   }
 
   function isLessonUnlocked(lessonId) {
     const id = Number(lessonId);
+    // Apenas o administrador pode abrir todas as lições livremente
     if (isAdminUser()) return true;
+    // Para alunos, a Aula 1 é a inicial; as demais ficam trancadas até completar a prova anterior (≥ 80%)
     if (id <= 1) return true;
     return isLessonPassed(id - 1);
+  }
+
+  function showLockToast(lockedLesson) {
+    const banner = document.getElementById('lock-toast-banner');
+    if (!banner || !lockedLesson) return;
+    const prevId = Math.max(1, Number(lockedLesson.id) - 1);
+    const prevLesson = getLessonById(prevId);
+
+    banner.innerHTML = `
+      <span>
+        🔒 <strong>Aula ${String(lockedLesson.id).padStart(2, '0')} (${escapeHtml(lockedLesson.title)}) está trancada!</strong>
+        Complete a Prova Final da <strong>Aula ${String(prevId).padStart(2, '0')} (${escapeHtml(prevLesson ? prevLesson.title : '')})</strong> com nota mínima de 80% para liberar.
+      </span>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn-primary-sm" id="btn-toast-go-exam">Ir para Prova da Aula ${String(prevId).padStart(2, '0')} →</button>
+        <button type="button" class="btn-ghost-sm" id="btn-toast-close">✕</button>
+      </div>
+    `;
+    banner.classList.remove('hidden');
+
+    const goExamBtn = document.getElementById('btn-toast-go-exam');
+    if (goExamBtn) {
+      goExamBtn.addEventListener('click', () => {
+        hideLockToast();
+        if (isLessonUnlocked(prevId)) {
+          selectLesson(prevId, 7);
+        } else {
+          const nextPending = allLessons.find(l => isLessonUnlocked(l.id) && !isLessonPassed(l.id)) || getLessonById(1);
+          if (nextPending) selectLesson(nextPending.id, 7);
+        }
+      });
+    }
+    const closeBtn = document.getElementById('btn-toast-close');
+    if (closeBtn) closeBtn.addEventListener('click', hideLockToast);
+  }
+
+  function hideLockToast() {
+    const banner = document.getElementById('lock-toast-banner');
+    if (banner) {
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+    }
   }
 
   async function loadUserProgress() {
@@ -322,7 +371,7 @@
   }
 
   // =========================================================================
-  // 4. MOTOR HÍBRIDO DE ÁUDIO CORRIGIDO (MP3 ESTÚDIO NPC + USR + FALLBACK TTS)
+  // 4. MOTOR HÍBRIDO DE ÁUDIO (MP3 ESTÚDIO NPC + USR + FALLBACK TTS)
   // =========================================================================
   function stopAudio() {
     podcastAbort = true;
@@ -378,11 +427,6 @@
     });
   }
 
-  /**
-   * Reproduz os áudios gravados de estúdio da pasta audio/dialogues/
-   * - opts.role === 'npc'  -> toca ${audioKey}-npc.mp3 (fala do personagem)
-   * - opts.role === 'user' -> toca ${audioKey}-usr-f.mp3 ou ${audioKey}-usr-m.mp3 (fala do aluno)
-   */
   function playStudioDialogue(turn, turnIndex, opts = {}) {
     if (!opts.keepPodcast) stopAudio();
 
@@ -405,17 +449,16 @@
       const gender = isUser ? (state.voiceGender || 'female') : (turn.speakerGender || 'female');
       const key = (turn.audioKey || '').trim();
       const spokenText = opts.textOverride || turn.en || '';
+      const targetRate = Number(opts.rate || state.rate || 0.95);
 
-      // Se o aluno escolheu sotaque britânico (TTS) ou não há audioKey, usa voz sintetizada
       if (!key || lang === 'en-GB' || state.dialogueAudioEnabled === false) {
-        speakText(spokenText, { gender, keepPodcast: true }).then(done);
+        speakText(spokenText, { gender, rate: targetRate, keepPodcast: true }).then(done);
         return;
       }
 
       const gTag = gender === 'male' ? 'm' : 'f';
       const altTag = gTag === 'm' ? 'f' : 'm';
 
-      // Candidatos em ordem de prioridade (suporta ./audio/dialogues/, /audio/dialogues/ e ./audio/)
       const candidates = isUser
         ? [
             `./audio/dialogues/${key}-usr-${gTag}.mp3`,
@@ -431,8 +474,6 @@
             `./audio/${key}-npc.mp3`,
             `/audio/${key}-npc.mp3`
           ];
-
-      const targetRate = Number(opts.rate || state.rate || 0.95);
 
       const tryNext = (idx) => {
         if (idx >= candidates.length) {
@@ -516,13 +557,14 @@
   }
 
   // =========================================================================
-  // 6. SIDEBAR & GRADE DO CURSO (COM BLOQUEIO DE FASES NÃO LIBERADAS)
+  // 6. SIDEBAR & GRADE DO CURSO (AULAS TRANCADAS ATÉ PROVA; ADMIN LIVRE)
   // =========================================================================
   function renderSidebar() {
     const nav = document.getElementById('curriculum-nav');
     if (!nav) return;
 
     const query = searchFilter.trim().toLowerCase();
+    const adminMode = isAdminUser();
     let html = '';
 
     (window.MODULES_META || []).forEach(mod => {
@@ -560,10 +602,16 @@
                 const examPct = state.passedExams && state.passedExams[l.id];
                 let statusBadge = '🔒';
                 if (passed) statusBadge = examPct ? `✅ ${examPct}%` : '✅';
+                else if (adminMode) statusBadge = '🔓';
                 else if (unlocked) statusBadge = '○';
 
                 return `
-                  <button type="button" class="lesson-nav-item ${l.id === activeLessonId ? 'active' : ''} ${!unlocked ? 'locked' : ''}" data-lesson-id="${l.id}">
+                  <button
+                    type="button"
+                    class="lesson-nav-item ${l.id === activeLessonId ? 'active' : ''} ${!unlocked ? 'locked' : ''}"
+                    data-lesson-id="${l.id}"
+                    title="${unlocked ? `Abrir Aula ${String(l.id).padStart(2, '0')}` : 'Trancada — conclua a prova da aula anterior (≥80%)'}"
+                  >
                     <span>${l.emoji || '📘'}</span>
                     <span>${String(l.id).padStart(2, '0')}. ${l.title}</span>
                     <span class="lesson-nav-status">${statusBadge}</span>
@@ -597,7 +645,14 @@
 
     nav.querySelectorAll('[data-lesson-id]').forEach(btn => {
       btn.addEventListener('click', () => {
-        selectLesson(Number(btn.getAttribute('data-lesson-id')));
+        const targetId = Number(btn.getAttribute('data-lesson-id'));
+        const targetLesson = getLessonById(targetId);
+        if (targetLesson && !isLessonUnlocked(targetLesson.id)) {
+          showLockToast(targetLesson);
+          closeMobileSidebar();
+          return;
+        }
+        selectLesson(targetId);
         closeMobileSidebar();
       });
     });
@@ -618,10 +673,11 @@
   }
 
   // =========================================================================
-  // 7. NAVEGAÇÃO ENTRE AULAS E AS 7 ETAPAS (DINÂMICA DA APOSTILA FALAFÁCIL)
+  // 7. NAVEGAÇÃO ENTRE AULAS E AS 7 ETAPAS
   // =========================================================================
   function selectLesson(id, stage = 1) {
     stopAudio();
+    stopExamRecognition();
     const lesson = getLessonById(id);
     if (!lesson) {
       document.getElementById('stage-viewport').innerHTML = `
@@ -633,6 +689,17 @@
       return;
     }
 
+    // Bloqueio rígido para alunos: apenas o admin pode abrir lições trancadas
+    if (!isLessonUnlocked(lesson.id)) {
+      showLockToast(lesson);
+      const fallback = allLessons.find(l => isLessonUnlocked(l.id) && !isLessonPassed(l.id)) || getLessonById(1);
+      if (fallback && fallback.id !== lesson.id && activeLessonId !== fallback.id) {
+        selectLesson(fallback.id, 1);
+      }
+      return;
+    }
+
+    hideLockToast();
     activeLessonId = lesson.id;
     activeStage = stage;
     roleplayAnswers = {};
@@ -659,7 +726,9 @@
       const nextId = lesson.id + 1;
       const canGoNext = nextId <= allLessons.length && isLessonUnlocked(nextId);
       nextBtn.disabled = !canGoNext;
-      nextBtn.title = canGoNext ? 'Ir para próxima aula' : 'Atinga pelo menos 80% na Prova Final (Etapa 7) para liberar a próxima fase';
+      nextBtn.title = canGoNext
+        ? 'Ir para próxima aula'
+        : 'Trancada: atinja pelo menos 80% na Prova Final (Etapa 7) para liberar a próxima lição';
     }
 
     renderSidebar();
@@ -702,16 +771,15 @@
     const viewport = document.getElementById('stage-viewport');
     if (!lesson || !viewport) return;
 
-    // Bloqueio se o aluno clicou diretamente numa aula futura bloqueada
     if (!isLessonUnlocked(lesson.id)) {
-      const prevId = lesson.id - 1;
+      const prevId = Math.max(1, lesson.id - 1);
       const prevLesson = getLessonById(prevId);
       viewport.innerHTML = `
         <div class="card">
           <div class="callout danger" style="margin-bottom:0;">
-            <div class="callout-title">🔒 Fase Bloqueada — Aula ${String(lesson.id).padStart(2, '0')}: ${escapeHtml(lesson.title)}</div>
+            <div class="callout-title">🔒 Aula Trancada — Aula ${String(lesson.id).padStart(2, '0')}: ${escapeHtml(lesson.title)}</div>
             <p style="margin:8px 0 14px;">
-              Para liberar esta fase, você precisa concluir a <strong>Prova Final da Aula ${String(prevId).padStart(2, '0')} (${escapeHtml(prevLesson ? prevLesson.title : '')})</strong> com aproveitamento mínimo de <strong>80%</strong>.
+              As aulas ficam trancadas para os alunos até completarem a <strong>Prova Final da Aula ${String(prevId).padStart(2, '0')} (${escapeHtml(prevLesson ? prevLesson.title : '')})</strong> com aproveitamento mínimo de <strong>80%</strong>. Apenas o administrador pode abrir lições antecipadamente.
             </p>
             <button type="button" class="btn-primary-sm" id="btn-go-prev-exam">
               Ir para Prova Final da Aula ${String(prevId).padStart(2, '0')} →
@@ -1065,7 +1133,6 @@
     const exercises = [];
     const usedPhrases = new Set();
 
-    // 1. Procura frases da aula que contenham palavras do banco de pegadinhas fonéticas/ortográficas
     for (const p of phrases) {
       if (exercises.length >= 4) break;
       const words = p.en.match(/[A-Za-z]+/g) || [];
@@ -1089,7 +1156,6 @@
       }
     }
 
-    // 2. Garante pelo menos 3 exercícios por aula mesmo em cenários avançados
     for (const p of phrases) {
       if (exercises.length >= 3) break;
       if (usedPhrases.has(p.en)) continue;
@@ -1204,7 +1270,6 @@
           </div>
         </div>
 
-        <!-- PAINEL VISUAL DA CENA (ILUSTRAÇÃO DA APOSTILA + DESAFIO DOS BALÕES) -->
         <div class="scene-visual-panel">
           <div class="scene-image-frame" id="scene-image-frame">
             <img
@@ -1237,7 +1302,6 @@
           </div>
         </div>
 
-        <!-- DIÁLOGO EM DUPLA (PERSONAGEM NPC + VOCÊ ALUNO) -->
         <div class="dialogue-bubbles">
           ${dialogue.map((turn, idx) => {
             const hasUserReply = Array.isArray(turn.options) && turn.options.length > 0;
@@ -1245,7 +1309,6 @@
             const answered = roleplayAnswers[idx];
 
             return `
-              <!-- FALA 1: PERSONAGEM / NATIVO (MP3 *-npc.mp3) -->
               <div class="turn-card" id="turn-card-${idx}-npc">
                 <div class="turn-header">
                   <span class="speaker-tag">🗣️ ${escapeHtml(turn.speaker || 'Personagem')}</span>
@@ -1255,7 +1318,6 @@
                 ${!hideDialoguePt && turn.pt ? `<div class="turn-pt">${escapeHtml(turn.pt)}</div>` : ''}
               </div>
 
-              <!-- FALA 2: VOCÊ / ALUNO (MP3 *-usr-f.mp3 ou *-usr-m.mp3) -->
               ${hasUserReply && correctOpt ? `
                 <div class="turn-card user-turn" id="turn-card-${idx}-user">
                   <div class="turn-header">
@@ -1284,7 +1346,6 @@
       </div>
     `;
 
-    // Fallback elegante se a imagem .webp ainda não estiver na pasta assets/
     const sceneImg = document.getElementById('lesson-scene-img');
     if (sceneImg) {
       sceneImg.onerror = () => {
@@ -1401,7 +1462,6 @@
     const builders = lesson.builder || [];
     const dialogue = lesson.dialogue || [];
 
-    // Gera 3 exercícios de escrita de lacunas a partir do diálogo (como na Parte 5 da apostila)
     const writingItems = dialogue.slice(0, 3).map((turn, idx) => {
       const words = (turn.en.match(/[A-Za-z']+/g) || []).filter(w => w.length >= 4);
       const target = words[words.length - 1] || 'hello';
@@ -1429,7 +1489,7 @@
               <div style="font-weight:700; margin-bottom:4px;">${item.idx + 1}. ${escapeHtml(item.gapped)}</div>
               <div class="muted-xs" style="margin-bottom:8px;">🇧🇷 ${escapeHtml(item.pt || '')}</div>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <input type="text" class="writing-field" data-write-key="${wKey}" value="${escapeAttr(savedVal)}" placeholder="Digite a palavra que falta..." style="padding:8px 12px; border-radius:8px; border:1.5px solid #cbd5e1; font-size:14px; min-width:210px;" />
+                <input type="text" class="writing-field" data-write-key="${wKey}" value="${escapeAttr(savedVal)}" placeholder="Digite a palavra que falta..." />
                 <button type="button" class="btn-primary-sm" data-check-write="${item.idx}">Conferir</button>
                 <button type="button" class="btn-audio" data-speak="${escapeAttr(item.full)}">🔊 Ouvir</button>
               </div>
@@ -1559,9 +1619,79 @@
   }
 
   // -------------------------------------------------------------------------
-  // ETAPA 7: PROVA FINAL (COMPLETE A FRASE + BLOCOS MÚLTIPLOS + OUÇA E RESPONDA SEM TRADUTOR)
-  // MÍNIMO DE 80% PARA LIBERAR A PRÓXIMA FASE
+  // ETAPA 7: PROVA FINAL (COMPLETE + BLOCOS + OUÇA + CENA ORAL NO MICROFONE SEM TRADUÇÃO)
+  // MÍNIMO DE 80% PARA LIBERAR A PRÓXIMA AULA
   // -------------------------------------------------------------------------
+  function stopExamRecognition() {
+    if (activeExamRecognition) {
+      try {
+        activeExamRecognition.onresult = null;
+        activeExamRecognition.onerror = null;
+        activeExamRecognition.onend = null;
+        activeExamRecognition.stop();
+      } catch {}
+      activeExamRecognition = null;
+    }
+    recordingOralIdx = null;
+  }
+
+  function normalizeEnglishForSpeech(str) {
+    return (str || '')
+      .toLowerCase()
+      .replace(/’/g, "'")
+      .replace(/\bi'm\b/g, 'i am')
+      .replace(/\byou're\b/g, 'you are')
+      .replace(/\bhe's\b/g, 'he is')
+      .replace(/\bshe's\b/g, 'she is')
+      .replace(/\bit's\b/g, 'it is')
+      .replace(/\bwe're\b/g, 'we are')
+      .replace(/\bthey're\b/g, 'they are')
+      .replace(/\bi'd\b/g, 'i would')
+      .replace(/\bi'll\b/g, 'i will')
+      .replace(/\bi've\b/g, 'i have')
+      .replace(/\bdon't\b/g, 'do not')
+      .replace(/\bdoesn't\b/g, 'does not')
+      .replace(/\bdidn't\b/g, 'did not')
+      .replace(/\bcan't\b/g, 'can not')
+      .replace(/\bcannot\b/g, 'can not')
+      .replace(/\bwon't\b/g, 'will not')
+      .replace(/\bwouldn't\b/g, 'would not')
+      .replace(/\bthat's\b/g, 'that is')
+      .replace(/\bwhat's\b/g, 'what is')
+      .replace(/\bwhere's\b/g, 'where is')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function computeOralExamScore(expectedList, spoken) {
+    const spokenTokens = normalizeEnglishForSpeech(spoken).split(' ').filter(Boolean);
+    if (!spokenTokens.length) return 0;
+
+    let bestScore = 0;
+    const filler = new Set(['a', 'an', 'the', 'to', 'please', 'um', 'uh', 'oh']);
+
+    (expectedList || []).forEach(exp => {
+      const expTokens = normalizeEnglishForSpeech(exp).split(' ').filter(Boolean);
+      if (!expTokens.length) return;
+
+      const contentExp = expTokens.filter(w => !filler.has(w));
+      const targetPool = contentExp.length ? contentExp : expTokens;
+
+      let hits = 0;
+      targetPool.forEach(w => {
+        if (spokenTokens.includes(w)) hits++;
+      });
+
+      const recall = hits / targetPool.length;
+      const precision = Math.min(1, hits / Math.max(1, spokenTokens.filter(w => !filler.has(w)).length));
+      const combined = Math.round(((recall * 0.75) + (precision * 0.25)) * 100);
+      if (combined > bestScore) bestScore = combined;
+    });
+
+    return bestScore;
+  }
+
   function splitSentenceIntoBlocks(sentence) {
     const clean = sentence.replace(/\s+/g, ' ').trim();
     const words = clean.split(' ');
@@ -1593,18 +1723,18 @@
     const phrases = shuffleArray(lesson.phrases || []);
     const dialogue = lesson.dialogue || [];
     const keywords = lesson.keywords || [];
+    const sceneUrl = lesson.scene || `./assets/scene-${String(lesson.id).padStart(2, '0')}.webp`;
     const distractorPool = [
       ...keywords.map(k => k.en),
       'passport', 'yesterday', 'tomorrow', 'subway', 'receipt', 'luggage', 'because', 'window'
     ];
 
-    // 1. BLOCO A: Complete a Frase (3 questões, sem tradução)
+    // PARTE 1: Complete a Frase (3 questões, sem tradução)
     const fillQuestions = [];
     for (let i = 0; i < phrases.length && fillQuestions.length < 3; i++) {
       const p = phrases[i];
       const tokens = (p.en.match(/[A-Za-z']+/g) || []).filter(w => w.length >= 3);
       if (!tokens.length) continue;
-      // Prioriza palavra-chave da aula se houver na frase
       const kwToken = tokens.find(t => keywords.some(k => k.en.toLowerCase().includes(t.toLowerCase())));
       const target = kwToken || tokens[tokens.length - 1];
       const regex = new RegExp(`\\b${target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
@@ -1628,11 +1758,10 @@
       });
     }
 
-    // 2. BLOCO B: Montagem de Blocos com Várias Frases Diferentes (4 frases diferentes!)
+    // PARTE 2: Montagem de Blocos com Várias Frases Diferentes (3 frases, sem tradução)
     const blockSources = [];
     const usedSentences = new Set();
 
-    // Aproveita builders existentes da aula
     (lesson.builder || []).forEach(b => {
       const full = [b.fixed, b.variable, b.extra].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
       if (full && !usedSentences.has(full.toLowerCase())) {
@@ -1646,9 +1775,8 @@
       }
     });
 
-    // Completa até 4 frases diferentes usando frases da própria lição
     for (const p of phrases) {
-      if (blockSources.length >= 4) break;
+      if (blockSources.length >= 3) break;
       const full = p.en.replace(/\s+/g, ' ').trim();
       if (usedSentences.has(full.toLowerCase())) continue;
       const parts = splitSentenceIntoBlocks(full);
@@ -1662,18 +1790,18 @@
       });
     }
 
-    const blockQuestions = blockSources.slice(0, 4).map((src, idx) => ({
+    const blockQuestions = blockSources.slice(0, 3).map((src, idx) => ({
       idx,
       expected: src.expected,
       parts: src.parts,
       initialPool: shuffleArray([...src.parts, ...src.distractors])
     }));
 
-    // 3. BLOCO C: Ouça e Responda — SEM TRADUTOR (3 questões auditivas puras em inglês!)
+    // PARTE 3: Ouça e Responda — Múltipla Escolha (2 questões sem tradução)
     const listenQuestions = [];
     const shuffledTurns = shuffleArray(dialogue.map((t, originalIdx) => ({ turn: t, originalIdx })));
 
-    for (let i = 0; i < shuffledTurns.length && listenQuestions.length < 3; i++) {
+    for (let i = 0; i < shuffledTurns.length && listenQuestions.length < 2; i++) {
       const { turn, originalIdx } = shuffledTurns[i];
       const correctOpt = Array.isArray(turn.options) ? turn.options.find(o => o.correct) : null;
       const wrongOpts = Array.isArray(turn.options) ? turn.options.filter(o => !o.correct) : [];
@@ -1703,20 +1831,45 @@
       }
     }
 
-    // Fallback se alguma aula tiver menos de 3 turnos de diálogo
-    while (listenQuestions.length < 3 && phrases.length > listenQuestions.length) {
-      const p = phrases[listenQuestions.length];
-      const otherPhrases = phrases.filter(x => x.en !== p.en).map(x => x.en);
-      listenQuestions.push({
-        idx: listenQuestions.length,
+    // PARTE 4: CENA ORAL — OUÇA A PERGUNTA E RESPONDA COM ÁUDIO NO MICROFONE (SEM TRADUÇÃO)
+    const oralSceneQuestions = [];
+    const dialogueTurnsWithOptions = dialogue
+      .map((t, originalIdx) => ({ turn: t, originalIdx }))
+      .filter(item => Array.isArray(item.turn.options) && item.turn.options.some(o => o.correct));
+
+    // Prioriza turnos com ponto de interrogação (?) ou os primeiros turnos da cena
+    const questionTurnsFirst = [
+      ...dialogueTurnsWithOptions.filter(item => (item.turn.en || '').includes('?')),
+      ...dialogueTurnsWithOptions.filter(item => !(item.turn.en || '').includes('?'))
+    ];
+
+    for (let i = 0; i < questionTurnsFirst.length && oralSceneQuestions.length < 2; i++) {
+      const { turn, originalIdx } = questionTurnsFirst[i];
+      const correctOptions = (turn.options || []).filter(o => o.correct).map(o => o.en);
+      oralSceneQuestions.push({
+        idx: oralSceneQuestions.length,
+        sceneUrl,
+        turn,
+        turnIndex: originalIdx,
+        speaker: turn.speaker || 'Interlocutor',
+        promptText: turn.en,
+        expectedAnswers: correctOptions,
+        modelAnswer: correctOptions[0] || ''
+      });
+    }
+
+    // Garante pelo menos 1 cena oral mesmo se o diálogo não tiver opções
+    if (oralSceneQuestions.length === 0 && phrases.length > 0) {
+      const p = phrases[0];
+      oralSceneQuestions.push({
+        idx: 0,
+        sceneUrl,
         turn: null,
         turnIndex: 0,
-        role: 'tts',
+        speaker: 'Interlocutor',
         promptText: p.en,
-        options: shuffleArray([
-          { text: p.en, correct: true },
-          ...shuffleArray(otherPhrases).slice(0, 2).map(d => ({ text: d, correct: false }))
-        ])
+        expectedAnswers: [p.en],
+        modelAnswer: p.en
       });
     }
 
@@ -1724,12 +1877,15 @@
       fillQuestions,
       blockQuestions,
       listenQuestions,
+      oralSceneQuestions,
       fillAnswers: {},
       blockState: blockQuestions.map(bq => ({
         selected: [],
         pool: [...bq.initialPool]
       })),
       listenAnswers: {},
+      oralAnswers: {},
+      oralScores: {},
       submitted: false,
       result: null
     };
@@ -1741,6 +1897,7 @@
   function renderStage7FinalExam(lesson, container) {
     const exam = buildFinalExamForLesson(lesson, false);
     const prevBest = Number((state.passedExams && state.passedExams[lesson.id]) || 0);
+    const hasSpeechApi = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 
     container.innerHTML = `
       <div class="card">
@@ -1748,7 +1905,7 @@
           <div>
             <h2>🏆 Etapa 7: Prova Final — Aula ${String(lesson.id).padStart(2, '0')}</h2>
             <p class="muted-sm">
-              Complete as 3 partes abaixo sem tradutor. É necessário atingir <strong>pelo menos 80%</strong> para liberar a próxima fase.
+              Avaliação completa <strong>sem tradutor</strong>. Atinga <strong>pelo menos 80%</strong> para destravar a próxima aula.
             </p>
           </div>
           ${prevBest > 0 ? `<span class="lesson-badge" style="background:#ecfdf5; color:#047857;">Melhor nota: ${prevBest}%</span>` : ''}
@@ -1756,7 +1913,7 @@
 
         <!-- PARTE 1: COMPLETE A FRASE -->
         <div class="exam-section-title">
-          <span>✍️ Parte 1 de 3 — Complete a Frase</span>
+          <span>✍️ Parte 1 de 4 — Complete a Frase</span>
           <span>${exam.fillQuestions.length} questões</span>
         </div>
         ${exam.fillQuestions.map((q, qIdx) => {
@@ -1788,9 +1945,9 @@
           `;
         }).join('')}
 
-        <!-- PARTE 2: MONTAGEM DE BLOCOS COM VÁRIAS FRASES DIFERENTES -->
+        <!-- PARTE 2: MONTAGEM DE BLOCOS -->
         <div class="exam-section-title">
-          <span>🧩 Parte 2 de 3 — Montagem de Blocos (Várias Frases Diferentes)</span>
+          <span>🧩 Parte 2 de 4 — Montagem de Blocos</span>
           <span>${exam.blockQuestions.length} frases</span>
         </div>
         ${exam.blockQuestions.map((bq, bIdx) => {
@@ -1833,9 +1990,9 @@
           `;
         }).join('')}
 
-        <!-- PARTE 3: OUÇA E RESPONDA (SEM TRADUTOR) -->
+        <!-- PARTE 3: OUÇA E ESCOLHA (SEM TRADUTOR) -->
         <div class="exam-section-title">
-          <span>🎧 Parte 3 de 3 — Ouça e Responda (Sem Tradutor)</span>
+          <span>🎧 Parte 3 de 4 — Ouça e Escolha (Sem Tradutor)</span>
           <span>${exam.listenQuestions.length} questões</span>
         </div>
         ${exam.listenQuestions.map((lq, lIdx) => {
@@ -1845,7 +2002,7 @@
               <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
                 <div>
                   <strong>${lIdx + 1}. Ouça o áudio e escolha a resposta adequada em inglês:</strong>
-                  <div class="muted-xs">Modo compreensão auditiva real (sem texto e sem tradução).</div>
+                  <div class="muted-xs">Compreensão auditiva direta (sem tradução).</div>
                 </div>
                 <button type="button" class="btn-primary-sm" data-ex-listen-play="${lIdx}">🔊 Ouvir Áudio</button>
               </div>
@@ -1870,9 +2027,101 @@
 
               ${exam.submitted ? `
                 <div class="muted-xs" style="margin-top:8px;">
-                  📝 Transcrição do áudio: <strong>"${escapeHtml(lq.promptText)}"</strong>
+                  📝 Áudio ouvido: <strong>"${escapeHtml(lq.promptText)}"</strong>
                 </div>
               ` : ''}
+            </div>
+          `;
+        }).join('')}
+
+        <!-- PARTE 4: CENA ORAL — OUÇA A PERGUNTA E RESPONDA COM ÁUDIO NO MICROFONE (SEM TRADUÇÃO) -->
+        <div class="exam-section-title">
+          <span>🎙️ Parte 4 de 4 — Cena Oral: Ouça a Pergunta e Responda no Microfone (Sem Tradução)</span>
+          <span>${exam.oralSceneQuestions.length} cenas</span>
+        </div>
+
+        ${exam.oralSceneQuestions.map((oq, oIdx) => {
+          const spokenVal = exam.oralAnswers[oIdx] || '';
+          const oralScore = exam.oralScores[oIdx] || 0;
+          const isRecordingThis = recordingOralIdx === oIdx;
+
+          return `
+            <div class="builder-box">
+              <div class="exam-oral-grid">
+                <div class="exam-oral-scene-box" id="exam-oral-scene-box-${oIdx}">
+                  <img
+                    src="${escapeAttr(oq.sceneUrl)}"
+                    alt="Cena oral ${oIdx + 1}"
+                    class="exam-oral-scene-img"
+                    data-oral-img-idx="${oIdx}"
+                  />
+                </div>
+
+                <div class="exam-oral-controls">
+                  <div>
+                    <strong>Cena ${oIdx + 1} • ${escapeHtml(oq.speaker)} pergunta a você:</strong>
+                    <div class="muted-xs">
+                      Ouça a pergunta em inglês (sem tradução) e grave sua resposta falando no microfone.
+                    </div>
+                  </div>
+
+                  <div class="exam-oral-buttons">
+                    <button type="button" class="btn-primary-sm" data-ex-oral-play="${oIdx}">
+                      🔊 Ouvir Pergunta
+                    </button>
+                    <button type="button" class="btn-audio slow" data-ex-oral-slow="${oIdx}">
+                      🐢 Ouvir Devagar
+                    </button>
+
+                    ${!exam.submitted ? `
+                      <button
+                        type="button"
+                        class="btn-mic-record ${isRecordingThis ? 'is-recording' : ''}"
+                        data-ex-oral-mic="${oIdx}"
+                      >
+                        ${isRecordingThis ? '⏹️ Ouvindo... Clique para Parar' : (spokenVal ? '🔄 Gravar Novamente' : '🎙️ Responder com Microfone')}
+                      </button>
+                    ` : ''}
+                  </div>
+
+                  <div class="oral-transcript-box" id="exam-oral-transcript-${oIdx}">
+                    ${spokenVal
+                      ? `🗣️ <strong>Sua resposta gravada:</strong> "${escapeHtml(spokenVal)}"`
+                      : (isRecordingThis
+                          ? '🔴 <strong>Microfone ativo!</strong> Fale sua resposta em inglês agora...'
+                          : '<span class="muted-xs">Nenhuma resposta gravada ainda. Clique em "🎙️ Responder com Microfone" e fale em inglês.</span>')}
+                  </div>
+
+                  ${(!hasSpeechApi && !exam.submitted) ? `
+                    <div style="margin-top:4px;">
+                      <div class="muted-xs" style="color:#b45309; margin-bottom:4px;">
+                        ⚠️ Navegador sem suporte nativo a microfone (use Chrome ou Edge). Campo alternativo em inglês:
+                      </div>
+                      <input
+                        type="text"
+                        class="writing-field"
+                        style="width:100%;"
+                        data-ex-oral-fallback="${oIdx}"
+                        value="${escapeAttr(spokenVal)}"
+                        placeholder="Type your English response..."
+                      />
+                    </div>
+                  ` : ''}
+
+                  ${exam.submitted ? `
+                    <div style="font-size:13.5px; font-weight:700; color:${oralScore >= 60 ? '#047857' : '#b91c1c'};">
+                      ${oralScore >= 60
+                        ? `✅ Resposta oral aprovada (${oralScore}% de correspondência)!`
+                        : `❌ Precisão oral: ${oralScore}% (mínimo 60%).`}
+                      <div class="muted-xs" style="margin-top:4px; color:var(--text-main);">
+                        🔊 Pergunta ouvida: <strong>"${escapeHtml(oq.promptText)}"</strong><br/>
+                        💬 Resposta esperada: <strong>"${escapeHtml(oq.modelAnswer)}"</strong>
+                        <button type="button" class="btn-audio" style="padding:2px 8px; font-size:11.5px; margin-left:6px;" data-speak="${escapeAttr(oq.modelAnswer)}">🔊 Ouvir</button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
             </div>
           `;
         }).join('')}
@@ -1895,15 +2144,15 @@
             <p style="font-size:14px; margin-bottom:14px;">
               ${exam.result.passed
                 ? (lesson.id < allLessons.length
-                    ? `Parabéns! A <strong>Aula ${String(lesson.id + 1).padStart(2, '0')}</strong> foi liberada no seu painel.`
+                    ? `Parabéns! A <strong>Aula ${String(lesson.id + 1).padStart(2, '0')}</strong> foi destravada no seu painel.`
                     : 'Parabéns! Você concluiu todas as 65 fases do FalaFácil Academy!')
-                : 'Revise os itens marcados em vermelho acima e refaça a prova para desbloquear a próxima fase.'}
+                : 'Revise os itens marcados em vermelho acima e refaça a prova para destravar a próxima aula.'}
             </p>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
               <button type="button" class="btn-secondary" id="btn-retry-final-exam">🔄 Refazer Prova (Embaralhar Questões)</button>
               ${exam.result.passed && lesson.id < allLessons.length ? `
                 <button type="button" class="btn-primary" id="btn-advance-unlocked">
-                  🚀 Ir para Próxima Fase Liberada (Aula ${String(lesson.id + 1).padStart(2, '0')}) →
+                  🚀 Ir para Próxima Aula Liberada (Aula ${String(lesson.id + 1).padStart(2, '0')}) →
                 </button>
               ` : ''}
             </div>
@@ -1911,6 +2160,25 @@
         `}
       </div>
     `;
+
+    bindSpeakButtons(container);
+
+    // Fallback visual das imagens da Parte 4
+    container.querySelectorAll('.exam-oral-scene-img').forEach(img => {
+      img.onerror = () => {
+        const idx = img.getAttribute('data-oral-img-idx');
+        const box = document.getElementById(`exam-oral-scene-box-${idx}`);
+        if (box) {
+          box.innerHTML = `
+            <div class="exam-oral-scene-fallback">
+              <div style="font-size:34px; margin-bottom:6px;">${lesson.emoji || '🎬'}</div>
+              <strong style="font-size:13px;">Scene ${String(lesson.id).padStart(2, '0')}</strong>
+              <span style="font-size:11px; color:#94a3b8;">Listen & Speak</span>
+            </div>
+          `;
+        }
+      };
+    });
 
     // Bind Parte 1 (Complete a Frase)
     container.querySelectorAll('[data-ex-fill-q]').forEach(btn => {
@@ -1956,7 +2224,7 @@
       });
     });
 
-    // Bind Parte 3 (Ouça e Responda)
+    // Bind Parte 3 (Ouça e Escolha)
     container.querySelectorAll('[data-ex-listen-play]').forEach(btn => {
       btn.addEventListener('click', () => {
         const lIdx = Number(btn.getAttribute('data-ex-listen-play'));
@@ -1979,12 +2247,130 @@
       });
     });
 
-    // Submissão e Correção
+    // Bind Parte 4 (Cena Oral — Ouvir Pergunta e Responder com Áudio no Microfone)
+    container.querySelectorAll('[data-ex-oral-play]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const oIdx = Number(btn.getAttribute('data-ex-oral-play'));
+        const oq = exam.oralSceneQuestions[oIdx];
+        if (!oq) return;
+        if (oq.turn) {
+          playStudioDialogue(oq.turn, oq.turnIndex, { role: 'npc' });
+        } else {
+          speakText(oq.promptText);
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-ex-oral-slow]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const oIdx = Number(btn.getAttribute('data-ex-oral-slow'));
+        const oq = exam.oralSceneQuestions[oIdx];
+        if (!oq) return;
+        if (oq.turn) {
+          playStudioDialogue(oq.turn, oq.turnIndex, { role: 'npc', rate: 0.75 });
+        } else {
+          speakText(oq.promptText, { rate: 0.75 });
+        }
+      });
+    });
+
+    container.querySelectorAll('[data-ex-oral-fallback]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const oIdx = Number(inp.getAttribute('data-ex-oral-fallback'));
+        exam.oralAnswers[oIdx] = inp.value;
+      });
+    });
+
+    container.querySelectorAll('[data-ex-oral-mic]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const oIdx = Number(btn.getAttribute('data-ex-oral-mic'));
+        const oq = exam.oralSceneQuestions[oIdx];
+        if (!oq) return;
+
+        // Se já estava gravando este item, para a gravação
+        if (recordingOralIdx === oIdx) {
+          stopExamRecognition();
+          renderStage7FinalExam(lesson, container);
+          return;
+        }
+
+        stopAudio();
+        stopExamRecognition();
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          alert('Seu navegador não suporta reconhecimento de voz pelo microfone. Use Google Chrome ou Microsoft Edge.');
+          return;
+        }
+
+        recordingOralIdx = oIdx;
+        renderStage7FinalExam(lesson, container);
+
+        const rec = new SpeechRec();
+        activeExamRecognition = rec;
+        rec.lang = state.accent || 'en-US';
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        let capturedText = '';
+
+        rec.onresult = (ev) => {
+          let interim = '';
+          let finalTranscript = '';
+          for (let i = 0; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            if (res.isFinal) finalTranscript += res[0].transcript;
+            else interim += res[0].transcript;
+          }
+          capturedText = (finalTranscript || interim).trim();
+          const box = document.getElementById(`exam-oral-transcript-${oIdx}`);
+          if (box && capturedText) {
+            box.innerHTML = `🎙️ <strong>Captando voz:</strong> "${escapeHtml(capturedText)}"`;
+          }
+          if (finalTranscript.trim()) {
+            exam.oralAnswers[oIdx] = finalTranscript.trim();
+          }
+        };
+
+        rec.onerror = (ev) => {
+          recordingOralIdx = null;
+          activeExamRecognition = null;
+          renderStage7FinalExam(lesson, container);
+          const box = document.getElementById(`exam-oral-transcript-${oIdx}`);
+          if (box) {
+            box.innerHTML = `<span style="color:#b91c1c;">⚠️ Erro no microfone (${escapeHtml(ev.error)}). Verifique a permissão de áudio do navegador e tente novamente.</span>`;
+          }
+        };
+
+        rec.onend = () => {
+          if (capturedText && !exam.oralAnswers[oIdx]) {
+            exam.oralAnswers[oIdx] = capturedText;
+          }
+          recordingOralIdx = null;
+          activeExamRecognition = null;
+          renderStage7FinalExam(lesson, container);
+        };
+
+        try {
+          rec.start();
+        } catch {
+          recordingOralIdx = null;
+          activeExamRecognition = null;
+        }
+      });
+    });
+
+    // Submissão e Correção da Prova Final
     const submitBtn = document.getElementById('btn-submit-final-exam');
     if (submitBtn) {
       submitBtn.addEventListener('click', async () => {
+        stopExamRecognition();
         let hits = 0;
-        const total = exam.fillQuestions.length + exam.blockQuestions.length + exam.listenQuestions.length;
+        const total =
+          exam.fillQuestions.length +
+          exam.blockQuestions.length +
+          exam.listenQuestions.length +
+          exam.oralSceneQuestions.length;
 
         exam.fillQuestions.forEach((q, qIdx) => {
           const chosen = exam.fillAnswers[qIdx];
@@ -2007,6 +2393,15 @@
           }
         });
 
+        exam.oralSceneQuestions.forEach((oq, oIdx) => {
+          const spoken = exam.oralAnswers[oIdx] || '';
+          const score = computeOralExamScore(oq.expectedAnswers, spoken);
+          exam.oralScores[oIdx] = score;
+          if (score >= 60) {
+            hits++;
+          }
+        });
+
         const pct = total > 0 ? Math.round((hits / total) * 100) : 0;
         const passed = pct >= 80;
 
@@ -2023,6 +2418,11 @@
           document.getElementById('lesson-stars-display').textContent = '★★★★★';
           renderSidebar();
           renderStageTabs();
+
+          const nextBtn = document.getElementById('btn-next-lesson');
+          if (nextBtn && lesson.id + 1 <= allLessons.length && isLessonUnlocked(lesson.id + 1)) {
+            nextBtn.disabled = false;
+          }
         }
 
         renderStage7FinalExam(lesson, container);
@@ -2032,6 +2432,7 @@
     const retryBtn = document.getElementById('btn-retry-final-exam');
     if (retryBtn) {
       retryBtn.addEventListener('click', () => {
+        stopExamRecognition();
         buildFinalExamForLesson(lesson, true);
         renderStage7FinalExam(lesson, container);
       });
@@ -2040,7 +2441,7 @@
     const advanceBtn = document.getElementById('btn-advance-unlocked');
     if (advanceBtn) {
       advanceBtn.addEventListener('click', () => {
-        if (lesson.id < allLessons.length) {
+        if (lesson.id < allLessons.length && isLessonUnlocked(lesson.id + 1)) {
           selectLesson(lesson.id + 1, 1);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2362,8 +2763,8 @@
     if (!reply) {
       const samplePhrase = (lesson.phrases && lesson.phrases[0]) ? `"${lesson.phrases[0].en}" (${lesson.phrases[0].pt})` : '';
       reply = `Na aula <strong>${escapeHtml(lesson.title)}</strong> (${escapeHtml(lesson.category)}), o foco principal é: ${mc.objective}<br/><br/>` +
-              `<strong>Estrutura-chave:</strong> ${mc.formulas[0]?.pattern} — ${mc.formulas[0]?.explain}<br/><br/>` +
-              (samplePhrase ? `<strong>Exemplo modelo:</strong> ${samplePhrase}.` : '');
+        `<strong>Estrutura-chave:</strong> ${mc.formulas[0]?.pattern} — ${mc.formulas[0]?.explain}<br/><br/>` +
+        (samplePhrase ? `<strong>Exemplo modelo:</strong> ${samplePhrase}.` : '');
     }
 
     const typingEl = document.getElementById(typingId);
@@ -2523,9 +2924,9 @@
       handleTutorQuestion(q);
     });
 
-    const { data } = await sb.auth.getSession();
-    if (data && data.session && data.session.user) {
-      await verifyProfileAndEnter(data.session.user);
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && session.user) {
+      await verifyProfileAndEnter(session.user);
     }
   }
 

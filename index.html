@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FalaFácil Academy — Curso Completo de Inglês na Prática</title>
-  <meta name="description" content="Plataforma completa de curso de inglês com 3 módulos, 10 níveis, 65 aulas ilustradas, flashcards frente e verso, diálogos em estúdio, tutor interativo e prova final com desbloqueio por nota." />
+  <meta name="description" content="Plataforma completa de curso de inglês com 3 módulos, 10 níveis, 65 aulas ilustradas, flashcards estilo carta de baralho, diálogos em estúdio, tutor interativo e prova final oral com desbloqueio por nota." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.0" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -151,6 +151,10 @@
             🤖 Tutor IA
           </button>
 
+          <span id="admin-mode-badge" class="admin-mode-badge hidden" title="Administrador tem acesso livre a todas as aulas">
+            🔓 Modo Admin
+          </span>
+
           <button type="button" class="btn-topbar-admin hidden" id="btn-open-admin" title="Gerenciar Alunos e Aprovações">
             🛡️ Painel Admin
           </button>
@@ -160,6 +164,9 @@
           </button>
         </div>
       </header>
+
+      <!-- BANNER DE AVISO DE AULA TRANCADA -->
+      <div id="lock-toast-banner" class="lock-toast-banner hidden" role="alert"></div>
 
       <!-- COURSE CONTENT CONTAINER -->
       <main class="course-container" id="course-container">
@@ -340,7 +347,7 @@
 
   <script src="./guides-data.js?v=3.0"></script>
   <script src="./pedagogy-engine.js?v=3.0"></script>
-  <script src="./flashcards-engine.js?v=3.0"></script>
-  <script src="./app.js?v=3.0"></script>
+  <script src="./flashcards-engine.js?v=4.0"></script>
+  <script src="./app.js?v=4.0"></script>
 </body>
 </html>

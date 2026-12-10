@@ -1,4 +1,4 @@
-// FalaFácil Academy — Motor de Flashcards Frente & Verso (Explicação Fora do Cartão)
+// FalaFácil Academy v4.0 — Motor de Flashcards Estilo Carta de Baralho
 window.FlashcardsEngine = (function () {
   const PT_DICTIONARY = {
     "i": "eu", "i'm": "eu sou / eu estou", "i'd": "eu gostaria / eu teria",
@@ -144,6 +144,73 @@ window.FlashcardsEngine = (function () {
     "signs": "placas / sinais", "way": "caminho / jeito / direção", "else": "mais / outro"
   };
 
+  const USAGE_CONTEXT_HINTS = {
+    "hi": "Usada para cumprimentar alguém de forma amigável e informal ao iniciar uma conversa.",
+    "hello": "Usada para cumprimentar qualquer pessoa em situações formais ou informais, pessoalmente ou ao telefone.",
+    "hey": "Usada entre amigos, colegas próximos ou para chamar a atenção de alguém de modo bem descontraído.",
+    "bye": "Usada ao se despedir no dia a dia em conversas leves ou cotidianas.",
+    "goodbye": "Usada para despedidas um pouco mais formais ou definitivas.",
+    "morning": "Usada em cumprimentos ('Good morning') desde o acordar até o meio-dia.",
+    "afternoon": "Usada em cumprimentos ('Good afternoon') entre o meio-dia e o fim da tarde.",
+    "evening": "Usada ao chegar a algum lugar à noite ('Good evening') para cumprimentar pessoas.",
+    "night": "Usada apenas na despedida à noite ou antes de dormir ('Good night').",
+    "please": "Usada em qualquer pedido ou solicitação para soar educado e respeitoso.",
+    "thanks": "Usada para agradecer rapidamente no dia a dia em lojas, cafés, trabalho ou entre amigos.",
+    "thank": "Usada com 'you' ('Thank you') para agradecer de forma clara e educada em qualquer contexto.",
+    "sorry": "Usada para pedir desculpas por um erro, atraso ou quando você não entendeu o que foi dito.",
+    "excuse": "Usada com 'me' ('Excuse me') antes de abordar um desconhecido, pedir licença ou chamar um atendente.",
+    "would": "Usada para fazer pedidos e ofertas com muita educação (ex.: 'I would like...' = eu gostaria).",
+    "could": "Usada para pedir favores ou fazer solicitações educadas (ex.: 'Could you help me?').",
+    "can": "Usada para falar de habilidades, possibilidades ou fazer pedidos diretos no dia a dia.",
+    "should": "Usada para dar conselhos, sugestões ou falar sobre o que é recomendado fazer.",
+    "must": "Usada para regras obrigatórias, documentos exigidos ou algo indispensável.",
+    "may": "Usada para pedir permissão de forma formal e cortês (ex.: 'May I come in?').",
+    "might": "Usada para expressar uma possibilidade incerta ('talvez aconteça').",
+    "what": "Usada para fazer perguntas sobre coisas, informações, nomes, preços ou escolhas.",
+    "where": "Usada para perguntar sobre lugares, endereços, direções ou localização de objetos.",
+    "when": "Usada para perguntar ou informar horários, datas, prazos e momentos.",
+    "why": "Usada para perguntar o motivo ou a razão de alguma situação.",
+    "who": "Usada para identificar ou perguntar sobre pessoas.",
+    "how": "Usada para perguntar o modo como algo funciona, preços ('How much') ou quantidades ('How many').",
+    "which": "Usada quando há opções limitadas para escolher entre uma coisa ou outra.",
+    "reservation": "Usada em hotéis, restaurantes ou companhias aéreas para confirmar ou fazer uma reserva em seu nome.",
+    "passport": "Usada no aeroporto, imigração e check-in internacional ao apresentar seu documento de viagem.",
+    "gate": "Usada no aeroporto para localizar o portão de embarque do seu voo.",
+    "luggage": "Usada ao despachar malas, retirar bagagens na esteira ou relatar extravio em viagens.",
+    "baggage": "Usada em aeroportos e estações para se referir às malas e ao setor de retirada de bagagens.",
+    "aisle": "Usada em aviões para escolher assento no corredor ('aisle seat') ou em supermercados para achar corredores de produtos.",
+    "window": "Usada para pedir assento na janela em voos/ônibus ou se referir à janela de um ambiente.",
+    "flight": "Usada em aeroportos e viagens para falar sobre horários, conexões, atrasos ou embarque de voo.",
+    "ticket": "Usada ao comprar ou apresentar passagens de transporte ou ingressos para eventos e atrações.",
+    "check": "Usada em restaurantes nos EUA para pedir a conta ('the check') ou em hotéis/aeroportos para fazer check-in.",
+    "bill": "Usada principalmente no Reino Unido para pedir a conta no restaurante, ou para falar de faturas e notas.",
+    "receipt": "Usada em lojas, caixas e restaurantes ao pedir o comprovante de pagamento ou nota fiscal.",
+    "menu": "Usada em restaurantes e cafés para pedir ou consultar a lista de pratos e bebidas.",
+    "napkin": "Usada em restaurantes e lanchonetes para pedir guardanapos ao atendente.",
+    "table": "Usada na chegada a um restaurante para pedir uma mesa conforme o número de pessoas.",
+    "party": "Usada na recepção de restaurantes para informar quantas pessoas estão no seu grupo ('party of two').",
+    "straight": "Usada ao pedir ou dar direções na rua para indicar que se deve seguir em frente sem virar.",
+    "corner": "Usada para indicar pontos de referência na cidade ('on the corner' = na esquina).",
+    "left": "Usada para indicar direção à esquerda ou dizer que algo/alguém saiu ou foi deixado.",
+    "right": "Usada para indicar direção à direita, confirmar que algo está certo ou dizer 'agora mesmo'.",
+    "subway": "Usada nos EUA para se referir ao metrô ao pedir orientações de transporte urbano.",
+    "fare": "Usada em táxis, ônibus e metrô para perguntar ou pagar o valor da tarifa da viagem.",
+    "cash": "Usada no caixa de lojas e restaurantes para informar ou perguntar sobre pagamento em dinheiro vivo.",
+    "card": "Usada para pagar com cartão de crédito/débito ou se referir a cartões de identificação/acesso.",
+    "size": "Usada em lojas de roupas e calçados para pedir ou verificar o tamanho ideal (P, M, G).",
+    "medicine": "Usada em farmácias e consultas médicas para pedir ou explicar o uso de remédios.",
+    "pain": "Usada em consultas médicas ou emergências para descrever onde e como você sente dor.",
+    "headache": "Usada em farmácias, trabalho ou consultas para avisar que está com dor de cabeça.",
+    "meeting": "Usada no ambiente profissional para falar de reuniões de equipe, clientes ou agenda de trabalho.",
+    "schedule": "Usada no trabalho, estudos e viagens para organizar horários, compromissos e cronogramas.",
+    "experience": "Usada em entrevistas de emprego e conversas profissionais para falar da sua bagagem e vivência.",
+    "strengths": "Usada em entrevistas de emprego para destacar seus pontos fortes e habilidades.",
+    "weaknesses": "Usada em entrevistas de emprego para comentar pontos de melhoria profissional.",
+    "actually": "Usada em conversas para corrigir suavemente uma ideia ou esclarecer o que realmente aconteceu ('na verdade').",
+    "lost": "Usada em situações de aperto quando você se perdeu na cidade ou perdeu um objeto/documento.",
+    "delayed": "Usada em aeroportos e estações quando um voo, trem ou ônibus está atrasado."
+  };
+
   const STOPWORDS = new Set([
     "a", "an", "the", "to", "of", "in", "on", "at", "is", "am", "are", "was", "were",
     "and", "or", "but", "for", "with", "my", "your", "his", "her", "our", "their",
@@ -183,12 +250,6 @@ window.FlashcardsEngine = (function () {
     return raw.toLowerCase();
   }
 
-  function highlightWordInSentence(sentence, word) {
-    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(^|[^A-Za-zÀ-ÿ0-9'-])(${escaped})(?=$|[^A-Za-zÀ-ÿ0-9'-])`, 'gi');
-    return escapeHtml(sentence).replace(regex, '$1<mark class="fc-mark">$2</mark>');
-  }
-
   function lookupWordMeaning(word, lesson) {
     const lower = word.toLowerCase();
     const keywords = lesson.keywords || [];
@@ -202,10 +263,13 @@ window.FlashcardsEngine = (function () {
     if (exactKw) {
       return {
         pt: exactKw.pt,
-        note: exactKw.note || (pronMatch ? `Pronúncia: "${pronMatch.read}" — ${pronMatch.note}` : null),
+        note: exactKw.note || null,
         falseFriend: ffMatch ? ffMatch.warn : null,
         pronRead: pronMatch ? pronMatch.read : null,
-        isKeyword: true
+        pronNote: pronMatch ? pronMatch.note : null,
+        isKeyword: true,
+        kwPhrase: exactKw.en,
+        kwPt: exactKw.pt
       };
     }
 
@@ -237,23 +301,63 @@ window.FlashcardsEngine = (function () {
       }
     }
 
-    const extraNotes = [];
-    if (partKw) {
-      extraNotes.push(`Usada na expressão-chave "${partKw.en}" (${partKw.pt}).`);
-    }
-    if (pronMatch) {
-      extraNotes.push(`Pronúncia: soa como "${pronMatch.read}" (${pronMatch.note}).`);
-    }
-
     const isProperName = /^[A-Z][a-z]+$/.test(word) && !dictPt && !partKw;
 
     return {
-      pt: dictPt || (partKw ? `${partKw.pt} (em "${partKw.en}")` : (isProperName ? 'Nome próprio / lugar na cena' : 'Veja o sentido aplicado na frase abaixo')),
-      note: extraNotes.join(' ') || null,
+      pt: dictPt || (partKw ? `${partKw.pt} (em "${partKw.en}")` : (isProperName ? 'Nome próprio / lugar' : 'Termo aplicado ao contexto da aula')),
+      note: partKw ? `Faz parte da expressão "${partKw.en}" (${partKw.pt}).` : null,
       falseFriend: ffMatch ? ffMatch.warn : null,
       pronRead: pronMatch ? pronMatch.read : null,
-      isKeyword: Boolean(partKw)
+      pronNote: pronMatch ? pronMatch.note : null,
+      isKeyword: Boolean(partKw),
+      kwPhrase: partKw ? partKw.en : null,
+      kwPt: partKw ? partKw.pt : null
     };
+  }
+
+  // Gera APENAS a explicação de em qual contexto a palavra pode ser usada (sem cena completa)
+  function buildUsageContextExplanation(card, lesson) {
+    const lower = card.key;
+    const cat = lesson.category || 'Cotidiano';
+    const title = lesson.title || '';
+
+    if (USAGE_CONTEXT_HINTS[lower]) {
+      return USAGE_CONTEXT_HINTS[lower];
+    }
+
+    if (card.isKeyword && card.kwPhrase && card.kwPhrase.toLowerCase() !== lower) {
+      return `Vocabulário-chave usado no contexto de ${cat} ("${title}"), especialmente dentro da expressão "${card.kwPhrase}" para comunicar ideias práticas nessa situação.`;
+    }
+
+    if (card.isKeyword) {
+      return `Palavra-chave essencial para situações de ${cat} ("${title}"), usada quando você precisa se comunicar com clareza nesse cenário real.`;
+    }
+
+    if (["i", "i'm", "i'd", "i'll", "i've", "my", "me", "myself"].includes(lower)) {
+      return `Usada para falar de você mesmo, suas preferências, planos ou necessidades em qualquer conversa, inclusive em situações de ${cat}.`;
+    }
+
+    if (["you", "you're", "you'd", "you'll", "you've", "your", "yourself"].includes(lower)) {
+      return `Usada para se dirigir diretamente ao interlocutor ao fazer perguntas, confirmar informações ou responder em contextos de ${cat}.`;
+    }
+
+    if (["we", "we're", "we'll", "we've", "our", "us"].includes(lower)) {
+      return `Usada quando você fala em nome de um grupo, família ou equipe em situações como ${cat}.`;
+    }
+
+    if (["a", "an", "the", "this", "that", "these", "those"].includes(lower)) {
+      return `Palavra de apoio usada antes de substantivos para especificar ou apontar objetos, pessoas ou lugares no dia a dia.`;
+    }
+
+    if (["in", "on", "at", "to", "from", "for", "with", "without", "about", "near", "between"].includes(lower)) {
+      return `Preposição usada para conectar informações de lugar, tempo, destino ou companhia em frases práticas de ${cat}.`;
+    }
+
+    if (["and", "or", "but", "so", "because", "if"].includes(lower)) {
+      return `Conector usado para ligar ideias, explicar motivos, dar alternativas ou justificar respostas em uma conversa natural.`;
+    }
+
+    return `Usada em conversas práticas no contexto de ${cat} ("${title}") para construir frases naturais e objetivas em inglês.`;
   }
 
   function extractSceneFlashcards(lesson) {
@@ -262,26 +366,12 @@ window.FlashcardsEngine = (function () {
 
     dialogue.forEach((turn, idx) => {
       if (turn.en) {
-        sceneLines.push({
-          speaker: turn.speaker || 'Personagem',
-          en: turn.en,
-          pt: turn.pt || '',
-          turnIndex: idx,
-          turnObj: turn,
-          role: 'npc'
-        });
+        sceneLines.push({ en: turn.en, turnIndex: idx });
       }
       if (Array.isArray(turn.options)) {
         const correctOpt = turn.options.find(o => o.correct);
         if (correctOpt && correctOpt.en) {
-          sceneLines.push({
-            speaker: 'Você (Aluno)',
-            en: correctOpt.en,
-            pt: correctOpt.pt || '',
-            turnIndex: idx,
-            turnObj: { ...turn, en: correctOpt.en },
-            role: 'user'
-          });
+          sceneLines.push({ en: correctOpt.en, turnIndex: idx });
         }
       }
     });
@@ -305,15 +395,11 @@ window.FlashcardsEngine = (function () {
             note: meta.note,
             falseFriend: meta.falseFriend,
             pronRead: meta.pronRead,
+            pronNote: meta.pronNote,
             isKeyword: meta.isKeyword,
+            kwPhrase: meta.kwPhrase,
             isStopword: STOPWORDS.has(key) && !meta.isKeyword,
-            occurrences: 1,
-            contextEn: line.en,
-            contextPt: line.pt,
-            speaker: line.speaker,
-            turnIndex: line.turnIndex,
-            turnObj: line.turnObj,
-            role: line.role
+            occurrences: 1
           });
         } else {
           seen.get(key).occurrences += 1;
@@ -389,8 +475,8 @@ window.FlashcardsEngine = (function () {
     if (!visibleCards.length) {
       container.innerHTML = `
         <div class="card">
-          <h2>🃏 Flashcards da Cena</h2>
-          <p class="muted-sm">Esta aula ainda não possui diálogo cadastrado para extração de palavras.</p>
+          <h2>🃏 Flashcards</h2>
+          <p class="muted-sm">Esta aula ainda não possui vocabulário cadastrado.</p>
           <button type="button" class="btn-primary" style="margin-top:12px;" id="fc-skip-empty">Ir para Etapa 2 →</button>
         </div>
       `;
@@ -409,14 +495,15 @@ window.FlashcardsEngine = (function () {
     const isMastered = Boolean(deckState.mastered[card.key]);
     const isReview = Boolean(deckState.reviewAgain[card.key]);
     const isFav = ctx.isFavorite(card.word);
+    const usageExplanation = buildUsageContextExplanation(card, lesson);
 
     container.innerHTML = `
       <div class="card">
         <div class="card-header-row" style="flex-wrap:wrap;">
           <div>
-            <h2>🃏 Flashcards Frente & Verso</h2>
+            <h2>🃏 Flashcards — Carta de Baralho</h2>
             <p class="muted-sm">
-              Tente lembrar o significado antes de virar o cartão. A explicação e o exemplo da cena aparecem logo abaixo.
+              Clique diretamente na carta para virar e conferir o significado atrás.
             </p>
           </div>
           <div class="fc-filter-group">
@@ -432,7 +519,7 @@ window.FlashcardsEngine = (function () {
         <!-- Barra de progresso do baralho -->
         <div class="fc-progress-wrap">
           <div class="fc-progress-meta">
-            <span>Cartão <strong>${deckState.currentIndex + 1}</strong> de <strong>${visibleCards.length}</strong></span>
+            <span>Carta <strong>${deckState.currentIndex + 1}</strong> de <strong>${visibleCards.length}</strong></span>
             <span>Dominadas: <strong>${masteredCount}/${visibleCards.length}</strong> (${pct}%)</span>
           </div>
           <div class="fc-progress-track">
@@ -440,94 +527,112 @@ window.FlashcardsEngine = (function () {
           </div>
         </div>
 
-        <!-- CARTÃO FRENTE E VERSO LIMPO -->
-        <div class="fc-stage">
-          <div class="fc-card ${deckState.flipped ? 'is-flipped' : ''} ${isMastered ? 'is-mastered' : ''}" id="fc-flip-card" tabindex="0" role="button" aria-label="Clique para virar o flashcard">
-            
-            <!-- FRENTE DO CARTÃO -->
-            <div class="fc-face fc-front">
-              <div class="fc-face-top">
-                <span class="fc-tag ${card.isKeyword ? 'kw' : ''}">
-                  FRENTE • ${card.isKeyword ? '⭐ Palavra-chave' : '🎬 Vocabulário'}
-                </span>
-                ${isMastered ? '<span class="fc-status-pill ok">✅ Dominada</span>' : (isReview ? '<span class="fc-status-pill warn">🔄 Revisar</span>' : '<span class="fc-status-pill neutral">Inglês</span>')}
-              </div>
+        <!-- WORKBENCH 3 COLUNAS: EXPLICAÇÃO DE USO (ESQUERDA) | CARTA DE BARALHO (CENTRO) | BOTÕES (DIREITA) -->
+        <div class="fc-workbench">
+          <!-- COLUNA ESQUERDA: APENAS EXPLICAÇÃO DE CONTEXTO DE USO -->
+          <aside class="fc-usage-panel" aria-label="Contexto de uso da palavra">
+            <div class="fc-usage-title">💡 Contexto de Uso</div>
+            <p class="fc-usage-text">${escapeHtml(usageExplanation)}</p>
 
-              <div class="fc-card-center">
-                <div class="fc-word-main">${escapeHtml(card.word)}</div>
-                <div class="fc-audio-row" data-no-flip="1">
-                  <button type="button" class="btn-audio" id="fc-btn-speak">🔊 Ouvir</button>
-                  <button type="button" class="btn-audio slow" id="fc-btn-slow">🐢 0.75x</button>
+            ${(card.pronRead || card.note || card.falseFriend) ? `
+              <div class="fc-usage-notes">
+                ${card.pronRead ? `<div class="fc-note-item pron">🗣️ <strong>Pronúncia:</strong> "${escapeHtml(card.pronRead)}"${card.pronNote ? ` (${escapeHtml(card.pronNote)})` : ''}</div>` : ''}
+                ${card.note ? `<div class="fc-note-item tip">📌 ${escapeHtml(card.note)}</div>` : ''}
+                ${card.falseFriend ? `<div class="fc-note-item warn">⚠️ ${escapeHtml(card.falseFriend)}</div>` : ''}
+              </div>
+            ` : ''}
+          </aside>
+
+          <!-- COLUNA CENTRAL: CARTA DE BARALHO (PALAVRA EMBAIXO / SIGNIFICADO ATRÁS) -->
+          <div class="fc-card-stage">
+            <div
+              class="fc-playing-card ${deckState.flipped ? 'is-flipped' : ''} ${isMastered ? 'is-mastered' : ''}"
+              id="fc-flip-card"
+              tabindex="0"
+              role="button"
+              aria-label="Carta de flashcard. Clique para virar automaticamente."
+            >
+              <!-- FRENTE DA CARTA -->
+              <div class="fc-face fc-front">
+                <div class="fc-card-top-row">
+                  <div class="fc-corner-pip">
+                    <span>EN</span>
+                    <span class="pip-suit">${card.isKeyword ? '★' : '♠'}</span>
+                  </div>
+                  <div class="fc-card-audio-mini" data-no-flip="1">
+                    <button type="button" class="btn-card-mini" id="fc-btn-speak" title="Ouvir pronúncia">🔊</button>
+                    <button type="button" class="btn-card-mini" id="fc-btn-slow" title="Ouvir devagar">🐢</button>
+                  </div>
+                </div>
+
+                <div class="fc-card-emblem">
+                  <div class="fc-suit-center">${card.isKeyword ? '⭐' : '🃏'}</div>
+                  ${isMastered
+                    ? '<span class="fc-status-pill ok">✅ Já sei</span>'
+                    : (isReview ? '<span class="fc-status-pill warn">🟠 Revisar</span>' : '')}
+                </div>
+
+                <!-- PALAVRA EMBAIXO -->
+                <div class="fc-front-bottom">
+                  <div class="fc-word-bottom">${escapeHtml(card.word)}</div>
+                  <div class="fc-tap-hint">Toque na carta para virar</div>
                 </div>
               </div>
 
-              <div class="fc-flip-hint">👆 Clique no cartão para virar e ver a tradução</div>
-            </div>
+              <!-- VERSO DA CARTA (ATRÁS: SIGNIFICADO) -->
+              <div class="fc-face fc-back">
+                <div class="fc-card-top-row">
+                  <div class="fc-corner-pip">
+                    <span>PT</span>
+                    <span class="pip-suit">★</span>
+                  </div>
+                  <div class="fc-card-audio-mini" data-no-flip="1">
+                    <button type="button" class="btn-card-mini" id="fc-btn-speak-back" title="Ouvir palavra em inglês">🔊</button>
+                    <button type="button" class="btn-card-mini" id="fc-btn-fav" title="Salvar no caderno">
+                      ${isFav ? '🔖' : '☆'}
+                    </button>
+                  </div>
+                </div>
 
-            <!-- VERSO DO CARTÃO -->
-            <div class="fc-face fc-back">
-              <div class="fc-face-top">
-                <span class="fc-tag back">VERSO • ${escapeHtml(card.word)}</span>
-                <button type="button" class="btn-fav ${isFav ? 'active' : ''}" id="fc-btn-fav" data-no-flip="1">
-                  ${isFav ? '🔖 Salva' : '☆ Salvar'}
-                </button>
-              </div>
+                <div class="fc-back-center">
+                  <div class="fc-meaning-tag">Significado</div>
+                  <div class="fc-meaning-back">${escapeHtml(card.pt)}</div>
+                </div>
 
-              <div class="fc-card-center">
-                <div class="fc-meaning-label">Significado em Português</div>
-                <div class="fc-meaning">${escapeHtml(card.pt)}</div>
-                <div class="fc-audio-row" data-no-flip="1">
-                  <button type="button" class="btn-audio" id="fc-btn-speak-back">🔊 Ouvir Palavra</button>
+                <div class="fc-back-bottom-row">
+                  <span class="fc-tap-hint" style="color:#94a3b8;">Toque para voltar</span>
+                  <div class="fc-corner-pip inverted">
+                    <span>PT</span>
+                    <span class="pip-suit">★</span>
+                  </div>
                 </div>
               </div>
-
-              <div class="fc-flip-hint">👆 Clique no cartão para voltar à frente</div>
             </div>
-
           </div>
-        </div>
 
-        <!-- EXPLICAÇÃO EMBAIXO, FORA DO CARTÃO -->
-        <div class="fc-outside-explanation" id="fc-outside-explanation">
-          <div class="fc-outside-header">
-            <span>📘 Explicação e Uso na Cena</span>
-            <button type="button" class="btn-audio" style="padding:4px 10px; font-size:12px;" id="fc-btn-speak-scene">
-              🔊 Ouvir frase da cena
+          <!-- COLUNA DIREITA: BOTÕES ANTERIOR, PRÓXIMO, PRATICAR DE NOVO E JÁ SEI -->
+          <aside class="fc-actions-panel" aria-label="Controles do baralho">
+            <div class="fc-nav-pair">
+              <button type="button" class="btn-fc-nav" id="fc-prev" ${deckState.currentIndex === 0 ? 'disabled' : ''}>
+                ← Anterior
+              </button>
+              <button type="button" class="btn-fc-nav" id="fc-next">
+                Próximo →
+              </button>
+            </div>
+            <button type="button" class="btn-fc-again" id="fc-mark-again">
+              🟠 Praticar de novo
             </button>
-          </div>
-
-          <div class="fc-outside-sentence">
-            <div class="fc-outside-speaker">${escapeHtml(card.speaker)}:</div>
-            <div class="fc-context-en">"${highlightWordInSentence(card.contextEn, card.word)}"</div>
-            ${card.contextPt ? `<div class="fc-context-pt">${escapeHtml(card.contextPt)}</div>` : ''}
-          </div>
-
-          ${(card.pronRead || card.note || card.falseFriend) ? `
-            <div class="fc-outside-notes">
-              ${card.pronRead ? `<div class="fc-note-item pron">🗣️ <strong>Pronúncia:</strong> soa como <em>"${escapeHtml(card.pronRead)}"</em></div>` : ''}
-              ${card.note ? `<div class="fc-note-item tip">💡 <strong>Dica:</strong> ${escapeHtml(card.note)}</div>` : ''}
-              ${card.falseFriend ? `<div class="fc-note-item warn">⚠️ <strong>Atenção:</strong> ${escapeHtml(card.falseFriend)}</div>` : ''}
-            </div>
-          ` : ''}
-        </div>
-
-        <!-- Controles do Baralho -->
-        <div class="fc-controls">
-          <button type="button" class="btn-secondary" id="fc-prev" ${deckState.currentIndex === 0 ? 'disabled' : ''}>← Anterior</button>
-
-          <div class="fc-controls-center">
-            <button type="button" class="btn-ghost-sm" id="fc-flip-btn">🔄 Virar Cartão</button>
-            <button type="button" class="btn-fc-again" id="fc-mark-again">🟠 Praticar de novo</button>
-            <button type="button" class="btn-fc-know" id="fc-mark-know">✅ Já sei!</button>
-          </div>
-
-          <button type="button" class="btn-secondary" id="fc-next">Próximo →</button>
+            <button type="button" class="btn-fc-know" id="fc-mark-know">
+              ✅ Já sei!
+            </button>
+          </aside>
         </div>
 
         ${masteredCount === visibleCards.length ? `
-          <div class="callout success" style="margin-top:16px; margin-bottom:0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <div class="callout success" style="margin-top:18px; margin-bottom:0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
             <div>
-              <div class="callout-title">🎉 Excelente! Você revisou todos os ${visibleCards.length} flashcards desta aula!</div>
+              <div class="callout-title">🎉 Excelente! Você dominou todas as ${visibleCards.length} cartas desta aula!</div>
               <p class="muted-sm">Agora avance para descobrir a gramática e os detalhes culturais.</p>
             </div>
             <button type="button" class="btn-primary-sm" id="fc-go-stage2">Continuar para Etapa 2 →</button>
@@ -536,19 +641,13 @@ window.FlashcardsEngine = (function () {
       </div>
     `;
 
-    // Bind Eventos
+    // Clique na carta vira automaticamente (sem botão virar)
     const flipCard = document.getElementById('fc-flip-card');
-    const toggleFlip = () => {
-      deckState.flipped = !deckState.flipped;
-      renderStage(lesson, container, ctx);
-    };
-
     flipCard.addEventListener('click', (e) => {
       if (e.target.closest('[data-no-flip]')) return;
-      toggleFlip();
+      deckState.flipped = !deckState.flipped;
+      renderStage(lesson, container, ctx);
     });
-
-    document.getElementById('fc-flip-btn').addEventListener('click', toggleFlip);
 
     document.getElementById('fc-btn-speak').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -568,25 +667,13 @@ window.FlashcardsEngine = (function () {
       ctx.speakText(card.word, { rate: 0.72 });
     });
 
-    const speakSceneBtn = document.getElementById('fc-btn-speak-scene');
-    if (speakSceneBtn) {
-      speakSceneBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (ctx.playStudioDialogue && card.turnObj) {
-          ctx.playStudioDialogue(card.turnObj, card.turnIndex, { role: card.role || 'npc' });
-        } else {
-          ctx.speakText(card.contextEn);
-        }
-      });
-    }
-
     const favBtn = document.getElementById('fc-btn-fav');
     if (favBtn) {
       favBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         ctx.toggleFavorite({
           en: card.word,
-          pt: `${card.pt} — Ex.: "${card.contextEn}"`,
+          pt: `${card.pt} — ${usageExplanation}`,
           lessonId: lesson.id,
           lessonTitle: lesson.title
         });
@@ -649,5 +736,7 @@ window.FlashcardsEngine = (function () {
     }
   }
 
-  return { renderStage };
+  return {
+    renderStage
+  };
 })();
