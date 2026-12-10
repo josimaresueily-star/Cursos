@@ -183,6 +183,18 @@ window.FlashcardsEngine = (function () {
     return raw.toLowerCase();
   }
 
+  function getFlashcardImageUrl(card) {
+    if (card && card.image) return card.image;
+    const slug = String((card && (card.key || card.word)) || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/['’]/g, '')
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return slug ? `/assets/images/flashcards/${slug}.png` : '';
+  }
+
   function highlightWordInSentence(sentence, word) {
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(`(^|[^A-Za-zÀ-ÿ0-9'-])(${escaped})(?=$|[^A-Za-zÀ-ÿ0-9'-])`, 'gi');
@@ -205,6 +217,7 @@ window.FlashcardsEngine = (function () {
         note: exactKw.note || (pronMatch ? `Pronúncia: "${pronMatch.read}" — ${pronMatch.note}` : null),
         falseFriend: ffMatch ? ffMatch.warn : null,
         pronRead: pronMatch ? pronMatch.read : null,
+        image: exactKw.image || exactKw.img || null,
         isKeyword: true
       };
     }
@@ -252,6 +265,7 @@ window.FlashcardsEngine = (function () {
       note: extraNotes.join(' ') || null,
       falseFriend: ffMatch ? ffMatch.warn : null,
       pronRead: pronMatch ? pronMatch.read : null,
+      image: null,
       isKeyword: Boolean(partKw)
     };
   }
@@ -305,6 +319,7 @@ window.FlashcardsEngine = (function () {
             note: meta.note,
             falseFriend: meta.falseFriend,
             pronRead: meta.pronRead,
+            image: meta.image,
             isKeyword: meta.isKeyword,
             isStopword: STOPWORDS.has(key) && !meta.isKeyword,
             occurrences: 1,
@@ -409,6 +424,7 @@ window.FlashcardsEngine = (function () {
     const isMastered = Boolean(deckState.mastered[card.key]);
     const isReview = Boolean(deckState.reviewAgain[card.key]);
     const isFav = ctx.isFavorite(card.word);
+    const cardImageUrl = getFlashcardImageUrl(card);
 
     container.innerHTML = `
       <div class="card">
@@ -454,6 +470,17 @@ window.FlashcardsEngine = (function () {
               </div>
 
               <div class="fc-card-center">
+                ${cardImageUrl ? `
+                  <div class="fc-media-wrap" style="margin-bottom:8px; display:flex; justify-content:center; align-items:center;">
+                    <img
+                      src="${escapeHtml(cardImageUrl)}"
+                      alt="${escapeHtml(card.word)}"
+                      class="fc-card-img"
+                      style="max-height:108px; max-width:160px; width:auto; height:auto; object-fit:contain; border-radius:12px; display:block; box-shadow:0 4px 12px rgba(15,23,42,0.08);"
+                      onerror="this.parentElement.style.display='none'"
+                    />
+                  </div>
+                ` : ''}
                 <div class="fc-word-main">${escapeHtml(card.word)}</div>
                 <div class="fc-audio-row" data-no-flip="1">
                   <button type="button" class="btn-audio" id="fc-btn-speak">🔊 Ouvir</button>
