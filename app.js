@@ -2,7 +2,7 @@
 // 1. CONFIGURAÇÃO SUPABASE (PREENCHA SUAS CHAVES)
 // ==========================================
 const SUPABASE_URL = 'https://bserkvjjyecimlzmkot.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_ni34jQCcR0y-GK0PGtgvSQ_81us-6DT';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJzZXJrdmp5eWVjaW1sem16a290Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzYyNDEsImV4cCI6MjExMTQ1MjI0MX0.mMYBoH7bPJcGGy2B-YtDLMkccSY6hpAo0DVsIBYABT0';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
