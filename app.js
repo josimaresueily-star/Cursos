@@ -2760,10 +2760,16 @@
           lessonPhrases: lessonPhrases
         }
       });
-      if (!error && data) {
+      if (!error && data && !data.error) {
         reply = data.reply || data.answer || data.message || '';
+      } else {
+        // Diagnóstico: sem isto, qualquer falha da Edge Function
+        // (não publicada, sem secret, sem aprovação) vira fallback silencioso.
+        console.error('[Tutor IA] Edge Function tutor-chat falhou:', error || data);
       }
-    } catch {}
+    } catch (err) {
+      console.error('[Tutor IA] Erro ao chamar tutor-chat:', err);
+    }
 
     if (!reply) {
       const samplePhrase = (lesson.phrases && lesson.phrases[0]) ? `"${lesson.phrases[0].en}" (${lesson.phrases[0].pt})` : '';
