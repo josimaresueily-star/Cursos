@@ -2748,7 +2748,7 @@
 
     try {
       const lessonPhrases = (lesson.phrases || []).slice(0, 6).map(p => p.en);
-      const { data, error } = await sb.functions.invoke('tutor-chat', {
+      const { data, error } = await sb.functions.invoke('hyper-endpoint', {
         body: {
           // A Edge Function espera { question, context }; os campos extras
           // ficam para a versão nova da função usar o contexto estruturado.
@@ -2765,10 +2765,10 @@
       } else {
         // Diagnóstico: sem isto, qualquer falha da Edge Function
         // (não publicada, sem secret, sem aprovação) vira fallback silencioso.
-        console.error('[Tutor IA] Edge Function tutor-chat falhou:', error || data);
+        console.error('[Tutor IA] Edge Function hyper-endpoint falhou:', error || data);
       }
     } catch (err) {
-      console.error('[Tutor IA] Erro ao chamar tutor-chat:', err);
+      console.error('[Tutor IA] Erro ao chamar hyper-endpoint:', err);
     }
 
     if (!reply) {
