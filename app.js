@@ -2747,12 +2747,17 @@
     let reply = '';
 
     try {
+      const lessonPhrases = (lesson.phrases || []).slice(0, 6).map(p => p.en);
       const { data, error } = await sb.functions.invoke('tutor-chat', {
         body: {
+          // A Edge Function espera { question, context }; os campos extras
+          // ficam para a versão nova da função usar o contexto estruturado.
+          question: question,
+          context: `Aula: ${lesson.title} | Categoria: ${lesson.category} | Frases da aula: ${lessonPhrases.join(' / ')}`,
           message: question,
           lessonTitle: lesson.title,
           lessonCategory: lesson.category,
-          lessonPhrases: (lesson.phrases || []).slice(0, 6).map(p => p.en)
+          lessonPhrases: lessonPhrases
         }
       });
       if (!error && data) {
