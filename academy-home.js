@@ -164,6 +164,7 @@
     return { word: f.word || f.front || f.english || 'negotiate',
              translation: f.translation || f.back || f.portuguese || 'negociar',
              example: f.example || 'Let’s negotiate the price.',
+             image: f.image || '',
              demo: !(f.word || f.front || f.english) };
   }
   function savedPlacement() {
@@ -205,7 +206,9 @@
             '</strong> • trilha: ' + esc(saved.trailTitle || '') + '</p>' : '') +
         '</div>' +
         '<button type="button" class="ah-card ah-flash" data-act="flash" aria-label="Flashcard do dia: toque para virar">' +
-          '<h3>Flashcard do dia</h3><div class="ah-flash-word">' + esc(flash.word) + '</div>' +
+          '<h3>Flashcard do dia</h3>' +
+          (flash.image ? '<img class="ah-flash-img" src="' + esc(flash.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+          '<div class="ah-flash-word">' + esc(flash.word) + '</div>' +
           '<span class="ah-muted ah-flash-hint">toque para ouvir e virar</span>' +
           '<span class="ah-flash-back"><strong>' + esc(flash.translation) + '</strong><br>' +
           '<span class="ah-muted">' + esc(flash.example) + '</span></span>' +

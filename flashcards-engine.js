@@ -1,4 +1,4 @@
-// FalaFácil Academy v4.6 — Motor de Flashcards com PNG Centralizado e Nome Sobreposto
+// FalaFácil Academy v4.7 — Motor de Flashcards com imagem (JPG das 347 palavras-chave) e Nome Sobreposto
 window.FlashcardsEngine = (function () {
   const IMAGE_BASE_PATH = 'assets/images/flashcards';
 
@@ -143,31 +143,33 @@ window.FlashcardsEngine = (function () {
 
   function getImageCandidates(lessonId, card, cardIndex) {
     const cleanBase = IMAGE_BASE_PATH.replace(/^\/+|\/+$/g, '');
-    const slug = slugifyWord(card.word);
-    const firstWordSlug = slugifyWord(String(card.word || '').split(/\s+/)[0]);
+    // Cartões curados às vezes vêm com prefixo de cena ("Check-in: ticket"):
+    // a imagem é da palavra depois dos dois-pontos.
+    const rawWord = String(card.word || '');
+    const afterColon = rawWord.includes(':') ? rawWord.split(':').pop() : rawWord;
+    const slug = slugifyWord(afterColon);
+    const firstWordSlug = slugifyWord(afterColon.trim().split(/\s+/)[0]);
     const candidates = [];
 
-    if (slug) {
-      candidates.push(`${cleanBase}/${slug}.png`);
-      candidates.push(`/${cleanBase}/${slug}.png`);
-    }
+    // Etapa 4: as 347 palavras-chave têm imagem JPG em assets/images/flashcards/<slug>.jpg.
+    // JPG primeiro; PNG antigo continua como reserva.
+    const pushSlug = (s) => {
+      if (!s) return;
+      candidates.push(`${cleanBase}/${s}.jpg`);
+      candidates.push(`${cleanBase}/${s}.png`);
+    };
+
+    pushSlug(slug);
+    // Plural -> singular (tickets -> ticket, towels -> towel) como reserva.
+    if (slug.endsWith('s') && slug.length > 3) pushSlug(slug.slice(0, -1));
 
     if (Number(lessonId) === 1 && SCENE_1_FILE_HINTS[cardIndex]) {
       SCENE_1_FILE_HINTS[cardIndex].forEach((fileName) => {
         candidates.push(`${cleanBase}/${fileName}`);
-        candidates.push(`/${cleanBase}/${fileName}`);
       });
     }
 
-    if (firstWordSlug && firstWordSlug !== slug) {
-      candidates.push(`${cleanBase}/${firstWordSlug}.png`);
-      candidates.push(`/${cleanBase}/${firstWordSlug}.png`);
-    }
-
-    if (slug) {
-      const numPrefix = String(cardIndex + 1).padStart(2, '0');
-      candidates.push(`${cleanBase}/${numPrefix}_${slug}.png`);
-    }
+    if (firstWordSlug && firstWordSlug !== slug) pushSlug(firstWordSlug);
 
     return Array.from(new Set(candidates));
   }

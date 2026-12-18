@@ -2951,7 +2951,8 @@
       return next ? { n: next.id, title: next.title, level: next.level } : null;
     },
     flashcardOfDay() {
-      const pool = allLessons.flatMap(l => (l.keywords || []).map(k => ({ word: k.en, translation: k.pt, example: (l.phrases[0] || {}).en || '' })));
+      const slugify = (w) => String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      const pool = allLessons.flatMap(l => (l.keywords || []).map(k => ({ word: k.en, translation: k.pt, example: (l.phrases[0] || {}).en || '', image: 'assets/images/flashcards/' + slugify(k.en) + '.jpg' })));
       if (!pool.length) return null;
       const day = Math.floor(Date.now() / 86400000);
       return pool[day % pool.length];
