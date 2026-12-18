@@ -6,21 +6,21 @@
   'use strict';
 
   var TRAILS = [
-    { id: 'primeiros-passos', icon: '👋', title: 'Primeiros passos e vida social',
+    { id: 'primeiros-passos', image: 'assets/trail-primeiros-passos.jpg', icon: '👋', title: 'Primeiros passos e vida social',
       desc: 'apresentar-se • conversar • fazer amigos', lessons: [1, 2, 27, 28, 52] },
-    { id: 'viagem', icon: '✈️', title: 'Viagem e imigração',
+    { id: 'viagem', image: 'assets/trail-viagem.jpg', icon: '✈️', title: 'Viagem e imigração',
       desc: 'aeroporto • hotel • imigração • passeios', lessons: [3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 51, 59] },
-    { id: 'comer-comprar', icon: '🛒', title: 'Comer, comprar e resolver',
+    { id: 'comer-comprar', image: 'assets/trail-comer-comprar.jpg', icon: '🛒', title: 'Comer, comprar e resolver',
       desc: 'café • restaurante • lojas • serviços', lessons: [6, 8, 17, 18, 19, 20, 21, 22, 26] },
-    { id: 'saude', icon: '🩺', title: 'Saúde, farmácia e emergências',
+    { id: 'saude', image: 'assets/trail-saude.jpg', icon: '🩺', title: 'Saúde, farmácia e emergências',
       desc: 'farmácia • médico • socorro', lessons: [7, 23, 24, 25, 33, 60] },
-    { id: 'trabalho', icon: '💼', title: 'Trabalho e carreira',
+    { id: 'trabalho', image: 'assets/trail-trabalho.jpg', icon: '💼', title: 'Trabalho e carreira',
       desc: 'entrevista • reuniões • clientes', lessons: [29, 34, 35, 36, 37, 38, 50, 57, 58, 65] },
-    { id: 'moradia', icon: '🏠', title: 'Moradia, dinheiro e burocracia',
+    { id: 'moradia', image: 'assets/trail-moradia.jpg', icon: '🏠', title: 'Moradia, dinheiro e burocracia',
       desc: 'casa • banco • documentos', lessons: [39, 40, 41, 42, 43, 61] },
-    { id: 'telefone', icon: '📞', title: 'Telefone, suporte e problemas',
+    { id: 'telefone', image: 'assets/trail-telefone.jpg', icon: '📞', title: 'Telefone, suporte e problemas',
       desc: 'ligações • suporte • imprevistos', lessons: [30, 31, 32, 47, 53] },
-    { id: 'naturalidade', icon: '💬', title: 'Falar com naturalidade',
+    { id: 'naturalidade', image: 'assets/trail-naturalidade.jpg', icon: '💬', title: 'Falar com naturalidade',
       desc: 'opiniões • histórias • expressões', lessons: [44, 45, 46, 48, 49, 54, 55, 56, 62, 63, 64] }
   ];
 
@@ -85,6 +85,13 @@
     var m = metaOf(n);
     return (m && (m.title || m.name)) || ('Cenário ' + n);
   }
+
+  function sceneImage(n) {
+    n = Number(n);
+    var num = (n < 10 ? '0' : '') + n;
+    return 'assets/scene-' + num + (n >= 57 ? '.jpg' : '.webp');
+  }
+  function plural(n, one, many) { return n + ' ' + (Number(n) === 1 ? one : many); }
   function ensureRoot() {
     if (root && document.body.contains(root)) return root;
     root = document.getElementById('academy-home');
@@ -173,6 +180,7 @@
   }
   function trailCard(t) {
     return '<button type="button" class="ah-trail" data-trail="' + esc(t.id) + '">' +
+      (t.image ? '<img class="ah-trail-img" src="' + esc(t.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
       '<span class="ah-trail-top"><span class="ah-trail-icon" aria-hidden="true">' + t.icon + '</span>' +
       '<span class="ah-count">' + t.lessons.length + ' cenários</span></span>' +
       '<h4>' + esc(t.title) + '</h4><p>' + esc(t.desc) + '</p></button>';
@@ -188,15 +196,18 @@
     var el = ensureRoot();
     var cont = continueData(), flash = flashcardData(), prog = progressData(), saved = savedPlacement();
     var stats = '<span class="ah-stat">' + prog.percent + '% concluído</span>';
-    if (prog.stars != null && isFinite(prog.stars)) stats += '<span class="ah-stat">⭐ ' + prog.stars + ' estrelas</span>';
-    if (prog.streak != null && isFinite(prog.streak)) stats += '<span class="ah-stat">🔥 ' + prog.streak + ' dias de ofensiva</span>';
+    if (prog.stars != null && isFinite(prog.stars)) stats += '<span class="ah-stat">⭐ ' + plural(prog.stars, 'estrela', 'estrelas') + '</span>';
+    if (prog.streak != null && isFinite(prog.streak)) stats += '<span class="ah-stat">🔥 ' + plural(prog.streak, 'dia', 'dias') + ' de ofensiva</span>';
     if (prog.demo) stats += '<span class="ah-stat">comece pelo cenário 1</span>';
 
     el.innerHTML =
       '<div class="ah-greeting"><h2>Olá! Pronto para falar inglês hoje?</h2>' +
       '<p>Poucos minutos por dia, em situações reais — ouça, monte e fale.</p></div>' +
       '<div class="ah-grid">' +
-        '<div class="ah-card"><span class="ah-badge">Nível ' + esc(cont.level) + '</span>' +
+        '<div class="ah-card ah-continue-card">' +
+          '<img class="ah-continue-img" src="assets/abertura-nivel-' + esc(cont.level) + '.jpg" alt="" loading="lazy" ' +
+            'data-fallback="' + esc(sceneImage(cont.n)) + '" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\'}else{this.style.display=\'none\'}">' +
+          '<span class="ah-badge">Nível ' + esc(cont.level) + '</span>' +
           '<h3 class="ah-continue-title">' + esc(cont.title) + '</h3>' +
           '<p class="ah-muted">' + esc(cont.subtitle) + '</p>' +
           '<div class="ah-row"><button type="button" class="ah-btn" data-act="continue">▶ Continuar de onde parei</button>' +
@@ -255,6 +266,7 @@
         'O selo amarelo mostra o nível de cada um — se parecer difícil, volte um nível e avance no seu ritmo.</div>' +
         '<div class="ah-lessons">' + trail.lessons.map(function (n) {
           return '<button type="button" class="ah-lesson" data-lesson="' + n + '">' +
+            '<img class="ah-lesson-thumb" src="' + esc(sceneImage(n)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
             '<span class="ah-lesson-num">' + n + '</span>' +
             '<span class="ah-lesson-main"><span class="ah-lesson-title">' + esc(titleOf(n)) + '</span></span>' +
             '<span class="ah-level">Nível ' + levelOfLesson(n) + '</span></button>';

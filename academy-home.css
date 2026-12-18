@@ -86,3 +86,10 @@
   .ah-trail:hover{transform:none}
 }
 .ah-flash-img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:14px;margin:8px 0 4px}
+
+/* Correção tela inicial (prévia aprovada): imagens nos cartões */
+.ah-continue-img{display:block;width:100%;height:230px;object-fit:cover;border-radius:16px;margin:0 0 14px}
+.ah-trail-img{display:block;width:100%;height:150px;object-fit:cover;border-radius:16px;margin:0 0 12px}
+.ah-lesson-thumb{flex:none;width:76px;height:56px;object-fit:cover;border-radius:12px}
+.ah-flash-img{height:210px;max-height:210px}
+@media (max-width:639px){.ah-continue-img{height:180px}.ah-trail-img{height:140px}.ah-lesson-thumb{width:60px;height:48px}}
