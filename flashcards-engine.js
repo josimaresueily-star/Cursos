@@ -1,4 +1,4 @@
-// FalaFácil Academy v4.7 — Motor de Flashcards com imagem (JPG das 347 palavras-chave) e Nome Sobreposto
+// FalaFácil Academy v4.8 — Motor de Flashcards com imagem (347 palavras-chave + camada 2 nível 1: 53 cartões curados das cenas 1–8) e Nome Sobreposto
 window.FlashcardsEngine = (function () {
   const IMAGE_BASE_PATH = 'assets/images/flashcards';
 
@@ -160,8 +160,27 @@ window.FlashcardsEngine = (function () {
     };
 
     pushSlug(slug);
+    // Aliases seguros: cartão curado cuja imagem já existe com outro nome
+    // (o assunto da imagem é a própria palavra). Correção 18/12/2026.
+    const IMAGE_ALIASES = {
+      combo: 'combo_meal',
+      data: 'data_plan',
+      fries: 'fries_sides',
+      sim_card: 'sim_card_esim',
+      table: 'table_for_two',
+      team: 'team_player',
+      wait: 'wait_in_line',
+      sign_off: 'sign_off_on',
+      push_back: 'push_back_on',
+      appreciate: 'appreciate_your_support',
+      automatic_renewal: 'auto_renewal',
+      outlets: 'outlet_socket',
+      outlet: 'outlet_socket'
+    };
+    if (IMAGE_ALIASES[slug]) pushSlug(IMAGE_ALIASES[slug]);
     // Plural -> singular (tickets -> ticket, towels -> towel) como reserva.
-    if (slug.endsWith('s') && slug.length > 3) pushSlug(slug.slice(0, -1));
+    // Exceção: signs (placas) não pode cair em sign (assinar).
+    if (slug.endsWith('s') && slug.length > 3 && slug !== 'signs') pushSlug(slug.slice(0, -1));
 
     if (Number(lessonId) === 1 && SCENE_1_FILE_HINTS[cardIndex]) {
       SCENE_1_FILE_HINTS[cardIndex].forEach((fileName) => {
