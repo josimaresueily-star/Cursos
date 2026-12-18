@@ -48,6 +48,7 @@
   let builderProgress = {};
   let writingAnswers = {};
   let finalExamCache = {};
+  let freePracticeLessonId = null; // Etapa 3: pratica livre nas trilhas
   let activeExamRecognition = null;
   let recordingOralIdx = null;
 
@@ -188,6 +189,7 @@
 
     await loadUserProgress();
     await loadAllLevels();
+    if (window.FalaFacilAcademy) window.FalaFacilAcademy.initHome();
 
     authScreen.classList.add('hidden');
     appShell.classList.remove('hidden');
@@ -244,6 +246,7 @@
     if (isAdminUser()) return true;
     // Para alunos, a Aula 1 é a inicial; as demais ficam trancadas até completar a prova anterior (≥ 80%)
     if (id <= 1) return true;
+    if (freePracticeLessonId === id) return true; // trilha: pratica livre, sem destravar a ordem principal
     return isLessonPassed(id - 1);
   }
 
@@ -943,7 +946,7 @@
             <div class="phrase-card">
               <div class="phrase-main-row">
                 <div>
-                  <div class="phrase-en">${p.emoji || '💬'} ${p.en}</div>
+                  <div class="phrase-en">${p.emoji || '💬'} ${p.en}${p.isNew ? ' <span class="badge-novo">✨ NOVO</span>' : ''}</div>
                   ${!hideRepeatPt ? `<div class="phrase-pt">${p.pt}</div>` : `<div class="muted-xs" style="margin-top:3px;">🙈 Tradução oculta — foque na compreensão direta em inglês</div>`}
                   <div class="rhythm-badges">
                     <span class="rhythm-step ${rp.slow ? 'done' : ''}">1º Devagar ${rp.slow ? '✓' : ''}</span>
@@ -1720,7 +1723,7 @@
       return finalExamCache[lesson.id];
     }
 
-    const phrases = shuffleArray(lesson.phrases || []);
+    const phrases = shuffleArray((lesson.phrases || []).filter(p => !p.isNew)); // Etapa 1: novas = pratica extra
     const dialogue = lesson.dialogue || [];
     const keywords = lesson.keywords || [];
     const sceneUrl = lesson.scene || `./assets/scene-${String(lesson.id).padStart(2, '0')}.webp`;
@@ -2408,7 +2411,10 @@
         exam.submitted = true;
         exam.result = { hits, total, pct, passed };
 
-        if (passed) {
+        if (passed && freePracticeLessonId === lesson.id && lesson.id > 1 && !isLessonPassed(lesson.id - 1)) {
+          // Pratica livre (trilha): resultado vale como treino, nao destrava a ordem principal.
+          exam.result = { hits, total, pct, passed, freePractice: true };
+        } else if (passed) {
           const earnedStars = pct >= 90 ? 5 : 4;
           state.passedExams[lesson.id] = Math.max(Number(state.passedExams[lesson.id] || 0), pct);
           state.completedLessons[lesson.id] = Math.max(Number(state.completedLessons[lesson.id] || 0), earnedStars, 5);
@@ -2747,29 +2753,18 @@
     let reply = '';
 
     try {
-      const lessonPhrases = (lesson.phrases || []).slice(0, 6).map(p => p.en);
-      const { data, error } = await sb.functions.invoke('hyper-endpoint', {
+      const { data, error } = await sb.functions.invoke('tutor-chat', {
         body: {
-          // A Edge Function espera { question, context }; os campos extras
-          // ficam para a versão nova da função usar o contexto estruturado.
-          question: question,
-          context: `Aula: ${lesson.title} | Categoria: ${lesson.category} | Frases da aula: ${lessonPhrases.join(' / ')}`,
           message: question,
           lessonTitle: lesson.title,
           lessonCategory: lesson.category,
-          lessonPhrases: lessonPhrases
+          lessonPhrases: (lesson.phrases || []).slice(0, 6).map(p => p.en)
         }
       });
-      if (!error && data && !data.error) {
+      if (!error && data) {
         reply = data.reply || data.answer || data.message || '';
-      } else {
-        // Diagnóstico: sem isto, qualquer falha da Edge Function
-        // (não publicada, sem secret, sem aprovação) vira fallback silencioso.
-        console.error('[Tutor IA] Edge Function hyper-endpoint falhou:', error || data);
       }
-    } catch (err) {
-      console.error('[Tutor IA] Erro ao chamar hyper-endpoint:', err);
-    }
+    } catch {}
 
     if (!reply) {
       const samplePhrase = (lesson.phrases && lesson.phrases[0]) ? `"${lesson.phrases[0].en}" (${lesson.phrases[0].pt})` : '';
@@ -2940,6 +2935,39 @@
       await verifyProfileAndEnter(session.user);
     }
   }
+
+  // Etapas 2-3: API para academy-home.js (tela inicial, trilhas, nivelamento)
+  window.FalaFacilAcademy = {
+    openLesson(id) { freePracticeLessonId = null; selectLesson(Number(id), 1); },
+    openLessonFree(id) { freePracticeLessonId = Number(id); selectLesson(Number(id), 1); },
+    lessonsMeta() { return allLessons.map(l => ({ n: l.id, title: l.title, level: l.level })); },
+    progress() {
+      const done = allLessons.filter(l => isLessonPassed(l.id)).length;
+      const stars = Object.values(state.completedLessons || {}).reduce((a, b) => a + Number(b || 0), 0) + Number(state.bonusStars || 0);
+      return { done, total: allLessons.length || 65, percent: Math.round(done / (allLessons.length || 65) * 100), stars, streak: state.streak || 1 };
+    },
+    continueLesson() {
+      const next = allLessons.find(l => isLessonUnlocked(l.id) && !isLessonPassed(l.id)) || allLessons[0];
+      return next ? { n: next.id, title: next.title, level: next.level } : null;
+    },
+    flashcardOfDay() {
+      const pool = allLessons.flatMap(l => (l.keywords || []).map(k => ({ word: k.en, translation: k.pt, example: (l.phrases[0] || {}).en || '' })));
+      if (!pool.length) return null;
+      const day = Math.floor(Date.now() / 86400000);
+      return pool[day % pool.length];
+    },
+    initHome() {
+      if (!window.AcademyHome || !allLessons.length) return;
+      window.AcademyHome.init({
+        openLesson: (n) => window.FalaFacilAcademy.openLessonFree(n),
+        getProgress: () => window.FalaFacilAcademy.progress(),
+        getContinueLesson: () => window.FalaFacilAcademy.continueLesson(),
+        getFlashcardOfDay: () => window.FalaFacilAcademy.flashcardOfDay(),
+        lessonsMeta: window.FalaFacilAcademy.lessonsMeta(),
+        levelFirstLesson: {1:1,2:9,3:17,4:27,5:34,6:43,7:49,8:54,9:57,10:62}
+      });
+    }
+  };
 
   init();
 })();

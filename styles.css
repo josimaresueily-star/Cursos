@@ -2136,3 +2136,10 @@ button, input, select {
     margin-left: 10px;
   }
 }
+
+/* ===== Etapas 2-3 (2026-12-18): identidade clarinha dos livros + selo NOVO ===== */
+body{background:#eaf4ff;background-image:radial-gradient(#bcd7f5 1.2px,transparent 1.3px);background-size:22px 22px}
+.sidebar{background:rgba(255,255,255,.92)}
+.badge-novo{background:#ffd23f;color:#123a6d;font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 8px;vertical-align:middle;letter-spacing:.04em}
+.phrase-card{border-radius:16px}
+@media (max-width:760px){.phrase-actions{flex-wrap:wrap}}
