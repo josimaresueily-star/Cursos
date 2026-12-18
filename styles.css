@@ -2143,3 +2143,29 @@ body{background:#eaf4ff;background-image:radial-gradient(#bcd7f5 1.2px,transpare
 .badge-novo{background:#ffd23f;color:#123a6d;font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 8px;vertical-align:middle;letter-spacing:.04em}
 .phrase-card{border-radius:16px}
 @media (max-width:760px){.phrase-actions{flex-wrap:wrap}}
+
+/* ===== Etapa 4 (2026-12-18): menu lateral legível no fundo clarinho =====
+   A barra lateral virou branca na identidade clarinha, mas os textos
+   continuaram claros (tema escuro) e só acendiam no hover.
+   Agora o estado normal já é escuro e legível; hover e ativo mantêm destaque. */
+.sidebar{color:#123a6d;border-right:1px solid #c7ddf7}
+.sidebar-header,.sidebar-search{border-bottom:1px solid #dcebfb}
+.brand-sub{color:#4a6b96}
+.sidebar-progress-box{background:#e8f1ff;border:1px solid #c7ddf7}
+.progress-row,.sidebar-stats-mini{color:#2c4f7c}
+.progress-bar{background:#c7ddf7}
+.sidebar-search input{background:#fff;border:1px solid #b9d4f2;color:#123a6d}
+.sidebar-search input::placeholder{color:#7d97b5}
+.pill{border-color:#b9d4f2;color:#4a6b96;background:#fff}
+.pill.active,.pill:hover{background:#2563eb;color:#fff;border-color:#2563eb}
+.module-header{color:#1d6fd1}
+.level-toggle{background:#e8f1ff;color:#123a6d}
+.level-toggle:hover{background:#d3e5fd;color:#0a2a6b}
+.lesson-nav-item{color:#274b73}
+.lesson-nav-item:hover{background:#dbeafe;color:#0a2a6b}
+.lesson-nav-item.active{background:#2563eb;color:#fff}
+.lesson-nav-item.locked{opacity:.68;color:#5b7a9d}
+.lesson-nav-item.locked:hover{background:#fee2e2;color:#b91c1c}
+.sidebar-footer{border-top:1px solid #dcebfb}
+.btn-sidebar-tool{background:#e8f1ff;border:1px solid #c7ddf7;color:#123a6d}
+.btn-sidebar-tool:hover{background:#d3e5fd;color:#0a2a6b}
