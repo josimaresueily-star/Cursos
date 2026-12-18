@@ -1,7 +1,8 @@
-/* FalaFácil Academy — início, trilhas por assunto e teste de nivelamento.
-   Camada nova e desacoplada: injeta-se no topo de #course-container sem
-   apagar a aula. Todos os callbacks são opcionais; sem eles usa dados de
-   demonstração graciosos e nunca quebra a página. */
+/* FalaFácil Academy — início, trilhas, nivelamento e navegação por telas.
+   Cada clique abre a sua própria tela (início, aula, trilhas, flashcard,
+   nivelamento), como um aplicativo: só uma tela fica visível de cada vez,
+   sempre do topo, com botão de voltar claro. A aula em si (7 etapas, prova,
+   tutor, progresso) continua sendo do app.js — aqui só mostramos/escondemos. */
 (function () {
   'use strict';
 
@@ -52,6 +53,11 @@
 
   var opts = {};
   var root = null;
+  /* Navegação por telas: uma de cada vez. */
+  var currentScreen = 'home';      /* home | trails | trail | placement | flashcard | lesson */
+  var currentTrailId = null;
+  var returnTo = { screen: 'home', trailId: null };  /* para onde o Voltar da aula leva */
+  var pendingReturn = null;        /* origem do clique que está abrindo a aula */
 
   function safe(fn, fallback) {
     try { var v = typeof fn === 'function' ? fn() : undefined; return v == null ? fallback : v; }
@@ -106,8 +112,92 @@
     }
     return root;
   }
-  function scrollToRoot() {
-    try { ensureRoot().scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  function scrollToTop() {
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function lessonElements() {
+    return ['academy-lesson-bar', 'lesson-hero', 'stage-viewport', 'stage-footer-nav']
+      .map(function (id) { return document.getElementById(id); })
+      .filter(function (el) { return !!el; });
+  }
+  function ensureLessonBar() {
+    var bar = document.getElementById('academy-lesson-bar');
+    if (bar) return bar;
+    var hero = document.getElementById('lesson-hero');
+    if (!hero || !hero.parentNode) return null;
+    bar = document.createElement('div');
+    bar.id = 'academy-lesson-bar';
+    bar.className = 'ah-screen-bar';
+    bar.innerHTML =
+      '<button type="button" class="ah-btn ah-btn--ghost ah-btn--small" data-ah-back>← Voltar</button>' +
+      '<span class="ah-screen-bar-title">Aula</span>' +
+      '<button type="button" class="ah-btn ah-btn--ghost ah-btn--small" data-ah-home>🏠 Início</button>';
+    hero.parentNode.insertBefore(bar, hero);
+    bar.querySelector('[data-ah-back]').addEventListener('click', goBackFromLesson);
+    bar.querySelector('[data-ah-home]').addEventListener('click', function () { showHome(); });
+    return bar;
+  }
+  function backLabel() {
+    if (returnTo.screen === 'trail') return '← Voltar à trilha';
+    if (returnTo.screen === 'trails') return '← Voltar às trilhas';
+    return '← Voltar ao início';
+  }
+  function setScreen(name, trailId) {
+    currentScreen = name;
+    currentTrailId = trailId || null;
+    var isLesson = name === 'lesson';
+    ensureRoot().style.display = isLesson ? 'none' : '';
+    ensureLessonBar();
+    lessonElements().forEach(function (el) { el.style.display = isLesson ? '' : 'none'; });
+    if (document.body) document.body.setAttribute('data-ah-screen', name);
+    var backBtn = document.querySelector('#academy-lesson-bar [data-ah-back]');
+    if (backBtn) backBtn.textContent = backLabel();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ah-nav]'), function (b) {
+      var target = b.getAttribute('data-ah-nav');
+      var active = target === name || (target === 'trails' && name === 'trail');
+      b.classList.toggle('is-active', active);
+      if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    scrollToTop();
+  }
+  function normalizedReturn() {
+    if (currentScreen === 'trail' || currentScreen === 'trails' || currentScreen === 'home') {
+      return { screen: currentScreen, trailId: currentTrailId };
+    }
+    return { screen: 'home', trailId: null }; /* nivelamento/flashcard: voltar ao início */
+  }
+  function goBackFromLesson() {
+    if (returnTo.screen === 'trail' && returnTo.trailId) showTrails(returnTo.trailId);
+    else if (returnTo.screen === 'trails') showTrails();
+    else showHome();
+  }
+  /* Chamado pelo app.js sempre que uma aula é aberta de verdade
+     (continuar, trilha, grade lateral, anterior/próxima, prova). */
+  function showLessonScreen() {
+    if (pendingReturn) { returnTo = pendingReturn; pendingReturn = null; }
+    else if (currentScreen !== 'lesson') returnTo = normalizedReturn();
+    setScreen('lesson');
+  }
+  function screenBarHtml(backText, backAct) {
+    return '<div class="ah-screen-bar ah-screen-bar--in">' +
+      '<button type="button" class="ah-btn ah-btn--ghost ah-btn--small" data-act="' + backAct + '">' + backText + '</button>' +
+      '<button type="button" class="ah-btn ah-btn--ghost ah-btn--small" data-act="home">🏠 Início</button></div>';
+  }
+  function closeMobileSidebar() {
+    ['sidebar', 'sidebar-backdrop'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    });
+  }
+  function ensureChromeNav() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ah-nav]'), function (b) {
+      if (b.dataset.ahBound) return;
+      b.dataset.ahBound = '1';
+      b.addEventListener('click', function () {
+        closeMobileSidebar();
+        if (b.getAttribute('data-ah-nav') === 'trails') showTrails(); else showHome();
+      });
+    });
   }
   function notice(msg) {
     var el = ensureRoot().querySelector('.ah-notice');
@@ -121,15 +211,15 @@
   function openLesson(n) {
     n = Number(n);
     var level = levelOfLesson(n);
+    pendingReturn = normalizedReturn();
     if (typeof opts.openLesson === 'function') {
-      try { opts.openLesson(n); return; } catch (e) { /* cai no aviso abaixo */ }
+      try { opts.openLesson(n); return; } catch (e) { pendingReturn = null; /* cai no aviso abaixo */ }
     }
+    pendingReturn = null;
     try {
       document.dispatchEvent(new CustomEvent('academy:open-lesson', { detail: { lesson: n, level: level } }));
     } catch (e) {}
     notice('Cenário ' + n + ' (nível ' + level + ') selecionado. Ligue opts.openLesson(n) para abrir a aula aqui.');
-    var hero = document.getElementById('lesson-hero') || document.getElementById('stage-viewport');
-    if (hero) try { hero.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
   }
   function speak(text) {
     try {
@@ -172,6 +262,7 @@
              translation: f.translation || f.back || f.portuguese || 'negociar',
              example: f.example || 'Let’s negotiate the price.',
              image: f.image || '',
+             lessonId: f.lessonId || null,
              demo: !(f.word || f.front || f.english) };
   }
   function savedPlacement() {
@@ -220,7 +311,7 @@
           '<h3>Flashcard do dia</h3>' +
           (flash.image ? '<img class="ah-flash-img" src="' + esc(flash.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
           '<div class="ah-flash-word">' + esc(flash.word) + '</div>' +
-          '<span class="ah-muted ah-flash-hint">toque para ouvir e virar</span>' +
+          '<span class="ah-muted ah-flash-hint">toque para abrir o flashcard</span>' +
           '<span class="ah-flash-back"><strong>' + esc(flash.translation) + '</strong><br>' +
           '<span class="ah-muted">' + esc(flash.example) + '</span></span>' +
         '</button>' +
@@ -231,19 +322,49 @@
         '" aria-valuemin="0" aria-valuemax="100"><div class="ah-progress-fill" style="width:' + prog.percent + '%"></div></div>' +
         '<div class="ah-stats">' + stats + '</div></div>' +
       '<div class="ah-section-head"><h3>Trilhas por assunto</h3>' +
-      '<span class="ah-muted">além da ordem por nível — escolha seu objetivo</span></div>' +
+      '<span class="ah-muted">além da ordem por nível — escolha seu objetivo</span>' +
+      '<button type="button" class="ah-btn ah-btn--ghost ah-btn--small" data-act="trails">Ver todas as trilhas →</button></div>' +
       '<div class="ah-trails">' + TRAILS.map(trailCard).join('') + '</div>' +
       '<div class="ah-banner">1.028 frases <span>•</span> 65 cenários <span>•</span> tutor de IA <span>•</span> certificado com prova falada</div>';
 
     el.querySelector('[data-act="continue"]').addEventListener('click', function () { openLesson(cont.n); });
     el.querySelector('[data-act="placement"]').addEventListener('click', startPlacement);
-    var flashEl = el.querySelector('[data-act="flash"]');
-    flashEl.addEventListener('click', function () {
-      flashEl.classList.toggle('is-flipped');
+    el.querySelector('[data-act="flash"]').addEventListener('click', showFlashcard);
+    el.querySelector('[data-act="trails"]').addEventListener('click', function () { showTrails(); });
+    bindTrails(el);
+    setScreen('home');
+  }
+
+  /* Tela própria do flashcard do dia: cartão grande, virar, ouvir e praticar. */
+  function showFlashcard() {
+    var el = ensureRoot();
+    var flash = flashcardData();
+    el.innerHTML =
+      screenBarHtml('← Voltar ao início', 'home') +
+      '<div class="ah-greeting"><h2>Flashcard do dia</h2>' +
+      '<p>Toque no cartão para ver a tradução. Depois ouça e repita em voz alta.</p></div>' +
+      '<button type="button" class="ah-card ah-flash ah-flash--screen" data-act="flip" aria-label="Flashcard do dia: toque para virar">' +
+        (flash.image ? '<img class="ah-flash-img ah-flash-img--screen" src="' + esc(flash.image) + '" alt="" onerror="this.style.display=\'none\'">' : '') +
+        '<div class="ah-flash-word">' + esc(flash.word) + '</div>' +
+        '<span class="ah-muted ah-flash-hint">toque para virar</span>' +
+        '<span class="ah-flash-back"><strong>' + esc(flash.translation) + '</strong><br>' +
+        '<span class="ah-muted">' + esc(flash.example) + '</span></span>' +
+      '</button>' +
+      '<div class="ah-row" style="margin-top:14px">' +
+        '<button type="button" class="ah-btn" data-act="listen">🔊 Ouvir e repetir</button>' +
+        (flash.lessonId ? '<button type="button" class="ah-btn ah-btn--yellow" data-act="lesson">Praticar na aula ' + esc(flash.lessonId) + ' →</button>' : '') +
+      '</div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-act="home"]'), function (b) {
+      b.addEventListener('click', showHome);
+    });
+    var card = el.querySelector('[data-act="flip"]');
+    card.addEventListener('click', function () { card.classList.toggle('is-flipped'); });
+    el.querySelector('[data-act="listen"]').addEventListener('click', function () {
       speak(flash.word + '. ' + flash.example);
     });
-    bindTrails(el);
-    scrollToRoot();
+    var lessonBtn = el.querySelector('[data-act="lesson"]');
+    if (lessonBtn) lessonBtn.addEventListener('click', function () { openLesson(flash.lessonId); });
+    setScreen('flashcard');
   }
 
   function showTrails(trailId) {
@@ -253,6 +374,7 @@
 
     if (!trail) {
       el.innerHTML =
+        screenBarHtml('← Voltar ao início', 'home') +
         '<div class="ah-greeting"><h2>Trilhas por assunto</h2>' +
         '<p>Prática livre: entre em qualquer cenário, mesmo fora da ordem por nível.</p></div>' +
         '<div class="ah-trails">' + TRAILS.map(trailCard).join('') + '</div>' +
@@ -260,6 +382,7 @@
       bindTrails(el);
     } else {
       el.innerHTML =
+        screenBarHtml('← Todas as trilhas', 'trails') +
         '<div class="ah-greeting"><h2>' + trail.icon + ' ' + esc(trail.title) + '</h2>' +
         '<p>' + esc(trail.desc) + ' • ' + trail.lessons.length + ' cenários, em prática livre.</p></div>' +
         '<div class="ah-notice">Você pode abrir qualquer cenário desta trilha, mesmo fora de ordem. ' +
@@ -277,10 +400,14 @@
       Array.prototype.forEach.call(el.querySelectorAll('[data-lesson]'), function (b) {
         b.addEventListener('click', function () { openLesson(b.getAttribute('data-lesson')); });
       });
-      el.querySelector('[data-act="trails"]').addEventListener('click', function () { showTrails(); });
+      Array.prototype.forEach.call(el.querySelectorAll('[data-act="trails"]'), function (b) {
+        b.addEventListener('click', function () { showTrails(); });
+      });
     }
-    el.querySelector('[data-act="home"]').addEventListener('click', showHome);
-    scrollToRoot();
+    Array.prototype.forEach.call(el.querySelectorAll('[data-act="home"]'), function (b) {
+      b.addEventListener('click', showHome);
+    });
+    setScreen(trail ? 'trail' : 'trails', trail ? trail.id : null);
   }
 
   function recommendedTrail(level) {
@@ -297,6 +424,7 @@
     function renderQuestion() {
       var item = QUESTIONS[index];
       el.innerHTML =
+        screenBarHtml('← Voltar ao início', 'home') +
         '<div class="ah-greeting"><h2>Teste de nivelamento</h2>' +
         '<p>Pergunta ' + (index + 1) + ' de ' + QUESTIONS.length + ' — sem pressa, é só para achar seu ponto de partida.</p></div>' +
         '<div class="ah-progress-track"><div class="ah-progress-fill" style="width:' +
@@ -306,7 +434,9 @@
           return '<button type="button" class="ah-option" data-i="' + i + '">' + esc(op) + '</button>';
         }).join('') + '</div></div>' +
         '<p style="margin-top:14px"><button type="button" class="ah-btn ah-btn--ghost" data-act="home">← Voltar ao início</button></p>';
-      el.querySelector('[data-act="home"]').addEventListener('click', showHome);
+      Array.prototype.forEach.call(el.querySelectorAll('[data-act="home"]'), function (b) {
+        b.addEventListener('click', showHome);
+      });
       Array.prototype.forEach.call(el.querySelectorAll('.ah-option'), function (b) {
         b.addEventListener('click', function () {
           var chosen = Number(b.getAttribute('data-i'));
@@ -315,7 +445,7 @@
           if (index < QUESTIONS.length) renderQuestion(); else renderResult();
         });
       });
-      scrollToRoot();
+      setScreen('placement');
     }
 
     function renderResult() {
@@ -327,6 +457,7 @@
                      firstLesson: first, date: new Date().toISOString() };
       try { window.localStorage.setItem('academy-placement', JSON.stringify(result)); } catch (e) {}
       el.innerHTML =
+        screenBarHtml('← Voltar ao início', 'home') +
         '<div class="ah-greeting"><h2>Seu ponto de partida</h2>' +
         '<p>Você acertou ' + score + ' de ' + QUESTIONS.length + ' perguntas.</p></div>' +
         '<div class="ah-card"><span class="ah-badge">Nível recomendado</span>' +
@@ -339,8 +470,10 @@
         '<button type="button" class="ah-btn ah-btn--ghost" data-act="home">Início</button></div></div>';
       el.querySelector('[data-act="start"]').addEventListener('click', function () { openLesson(first); });
       el.querySelector('[data-act="trail"]').addEventListener('click', function () { showTrails(trail.id); });
-      el.querySelector('[data-act="home"]').addEventListener('click', showHome);
-      scrollToRoot();
+      Array.prototype.forEach.call(el.querySelectorAll('[data-act="home"]'), function (b) {
+        b.addEventListener('click', showHome);
+      });
+      setScreen('placement');
     }
     renderQuestion();
   }
@@ -348,12 +481,16 @@
   function init(options) {
     opts = options || {};
     ensureRoot();
+    ensureLessonBar();
+    ensureChromeNav();
     showHome();
     return window.AcademyHome;
   }
 
   window.AcademyHome = {
     init: init, showHome: showHome, showTrails: showTrails, startPlacement: startPlacement,
+    showFlashcard: showFlashcard, showLesson: showLessonScreen,
+    currentScreen: function () { return currentScreen; },
     trails: TRAILS, questions: QUESTIONS
   };
 })();

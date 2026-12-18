@@ -210,6 +210,8 @@
     updateTopAndSidebarStats();
     const firstOpenPending = allLessons.find(l => isLessonUnlocked(l.id) && !isLessonPassed(l.id));
     selectLesson(firstOpenPending ? firstOpenPending.id : 1, 1);
+    // Ao entrar, a primeira tela é o início; a aula abre no clique em Continuar.
+    if (window.AcademyHome && window.AcademyHome.showHome) window.AcademyHome.showHome();
   }
 
   document.getElementById('btn-logout').addEventListener('click', async () => {
@@ -738,6 +740,8 @@
     renderStageTabs();
     renderActiveStage();
     renderTutorPrompts(lesson);
+    // Navegação por telas: abrir aula troca para a tela da aula (sem rolar).
+    if (window.AcademyHome && window.AcademyHome.showLesson) window.AcademyHome.showLesson();
   }
 
   function renderStageTabs() {
@@ -2952,7 +2956,7 @@
     },
     flashcardOfDay() {
       const slugify = (w) => String(w || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-      const pool = allLessons.flatMap(l => (l.keywords || []).map(k => ({ word: k.en, translation: k.pt, example: (l.phrases[0] || {}).en || '', image: 'assets/images/flashcards/' + slugify(k.en) + '.jpg' })));
+      const pool = allLessons.flatMap(l => (l.keywords || []).map(k => ({ word: k.en, translation: k.pt, example: (l.phrases[0] || {}).en || '', image: 'assets/images/flashcards/' + slugify(k.en) + '.jpg', lessonId: l.id })));
       if (!pool.length) return null;
       const day = Math.floor(Date.now() / 86400000);
       return pool[day % pool.length];

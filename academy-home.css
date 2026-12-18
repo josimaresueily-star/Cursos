@@ -93,3 +93,31 @@
 .ah-lesson-thumb{flex:none;width:76px;height:56px;object-fit:cover;border-radius:12px}
 .ah-flash-img{height:210px;max-height:210px}
 @media (max-width:639px){.ah-continue-img{height:180px}.ah-trail-img{height:140px}.ah-lesson-thumb{width:60px;height:48px}}
+
+/* ===== Navegação por telas (2026-12-18): uma tela de cada vez, como aplicativo.
+   Início, aula, trilhas, flashcard e nivelamento ocupam a área principal
+   sozinhos; o clique troca de tela e volta ao topo, sem rolar até embaixo. */
+.ah-screen-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#fff;border:1px solid var(--ah-line);border-radius:18px;box-shadow:var(--ah-shadow);
+  padding:10px 12px;margin:0 0 16px}
+.ah-screen-bar--in{margin-bottom:16px}
+.ah-screen-bar-title{font-weight:900;color:var(--ah-navy);letter-spacing:.02em}
+.ah-btn--small{padding:9px 14px;min-height:42px;border-radius:12px;font-size:.92rem}
+#academy-lesson-bar{position:sticky;top:76px;z-index:25}
+.ah-flash--screen{display:block;max-width:560px;margin:0 auto;text-align:center;padding:20px}
+.ah-flash--screen .ah-flash-word{font-size:2.4rem}
+.ah-flash-img--screen{height:300px;max-height:300px}
+.ah-flash--screen .ah-flash-back{font-size:1.15rem}
+@media (max-width:639px){.ah-flash-img--screen{height:230px;max-height:230px}
+  #academy-lesson-bar{top:8px}.ah-screen-bar-title{display:none}}
+/* Botões de navegação na barra lateral e no topo */
+#sidebar .btn-sidebar-tool.is-active{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-topbar-home{padding:7px 12px;border-radius:10px;border:1px solid #b9d4f2;background:#e8f1ff;
+  color:#123a6d;font-weight:800;font-size:12.5px;cursor:pointer}
+.btn-topbar-home:hover{background:#d3e5fd}
+.btn-topbar-home.is-active{background:#2563eb;color:#fff;border-color:#2563eb}
+/* Biblioteca, caderno e admin: tela própria por cima, cheia no celular */
+@media (max-width:640px){
+  .modal-overlay{padding:0}
+  .modal-card,.modal-card.modal-lg{max-width:none;height:100dvh;max-height:100dvh;border-radius:0}
+}
