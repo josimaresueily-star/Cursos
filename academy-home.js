@@ -51,6 +51,12 @@
       options: ['Let’s call it a day; we’ve done enough work.', 'Let’s call it a day yesterday tomorrow.', 'Call it a day the meeting is starting now please begin.', 'He called it a day to start working.'], answer: 0 }
   ];
 
+  /* Trava de tela desde o carregamento: mesmo antes do login/init,
+     a aula fica escondida até um clique abrir a tela da aula. */
+  if (document.body && !document.body.getAttribute('data-ah-screen')) {
+    document.body.setAttribute('data-ah-screen', 'home');
+  }
+
   var opts = {};
   var root = null;
   /* Navegação por telas: uma de cada vez. */
@@ -269,12 +275,17 @@
     try { return JSON.parse(window.localStorage.getItem('academy-placement') || 'null'); }
     catch (e) { return null; }
   }
+  /* Cartão de capa: a imagem cobre o cartão inteiro e a escrita vai
+     dentro, sobre um véu escuro embaixo (pedido de Josimar, 2026-12-18). */
   function trailCard(t) {
-    return '<button type="button" class="ah-trail" data-trail="' + esc(t.id) + '">' +
-      (t.image ? '<img class="ah-trail-img" src="' + esc(t.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
-      '<span class="ah-trail-top"><span class="ah-trail-icon" aria-hidden="true">' + t.icon + '</span>' +
+    return '<button type="button" class="ah-trail ah-cover" data-trail="' + esc(t.id) + '"' +
+      ' aria-label="Trilha ' + esc(t.title) + ', ' + t.lessons.length + ' cenários">' +
+      (t.image ? '<img class="ah-cover-img" src="' + esc(t.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+      '<span class="ah-cover-shade" aria-hidden="true"></span>' +
+      '<span class="ah-cover-top"><span class="ah-trail-icon" aria-hidden="true">' + t.icon + '</span>' +
       '<span class="ah-count">' + t.lessons.length + ' cenários</span></span>' +
-      '<h4>' + esc(t.title) + '</h4><p>' + esc(t.desc) + '</p></button>';
+      '<span class="ah-cover-body"><span class="ah-cover-title">' + esc(t.title) + '</span>' +
+      '<span class="ah-cover-desc">' + esc(t.desc) + '</span></span></button>';
   }
   function bindTrails(scope) {
     var cards = scope.querySelectorAll('[data-trail]');
@@ -388,11 +399,13 @@
         '<div class="ah-notice">Você pode abrir qualquer cenário desta trilha, mesmo fora de ordem. ' +
         'O selo amarelo mostra o nível de cada um — se parecer difícil, volte um nível e avance no seu ritmo.</div>' +
         '<div class="ah-lessons">' + trail.lessons.map(function (n) {
-          return '<button type="button" class="ah-lesson" data-lesson="' + n + '">' +
-            '<img class="ah-lesson-thumb" src="' + esc(sceneImage(n)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
-            '<span class="ah-lesson-num">' + n + '</span>' +
-            '<span class="ah-lesson-main"><span class="ah-lesson-title">' + esc(titleOf(n)) + '</span></span>' +
-            '<span class="ah-level">Nível ' + levelOfLesson(n) + '</span></button>';
+          return '<button type="button" class="ah-lesson ah-cover" data-lesson="' + n + '"' +
+            ' aria-label="Cenário ' + n + ': ' + esc(titleOf(n)) + ', nível ' + levelOfLesson(n) + '">' +
+            '<img class="ah-cover-img" src="' + esc(sceneImage(n)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
+            '<span class="ah-cover-shade" aria-hidden="true"></span>' +
+            '<span class="ah-cover-top"><span class="ah-lesson-num">' + n + '</span>' +
+            '<span class="ah-level">Nível ' + levelOfLesson(n) + '</span></span>' +
+            '<span class="ah-cover-body"><span class="ah-cover-title">' + esc(titleOf(n)) + '</span></span></button>';
         }).join('') + '</div>' +
         '<div class="ah-row" style="margin-top:16px">' +
         '<button type="button" class="ah-btn ah-btn--ghost" data-act="trails">← Todas as trilhas</button>' +
